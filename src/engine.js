@@ -58,25 +58,35 @@ const ENG = (() => {
 
   function chunkLevel(act, k) { const b = builder(), [t, f] = ACTS[act].lib[k]; b.act(act); b.flat(300); f(b); b.flat(340); b.L.len = b.x - 40; b.L.toll = t; return b.L; }
 
+  // Mondo d'apertura: in sei giorni toccano tutti e sei, mai lo stesso due giorni di fila.
+  function opener(id) {
+    const of = n => { const r = rng(n * 104729 + 7), a = Object.keys(ACTS); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const g = Math.floor(id / 6), a = of(g); if (g && a[0] === of(g - 1)[5]) [a[0], a[1]] = [a[1], a[0]]; return a[id % 6];
+  }
   function level(id) {
     const r = rng(id * 7919 + 17), b = builder();
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     let toll = 0;
     const put = (act, k) => { const [t, f] = ACTS[act].lib[k]; f(b); toll += t; b.flat((ACTS[act].z === 'moon' ? 240 : ACTS[act].z === 'fast' ? 230 : 170) + Math.floor(r() * 4) * 20); };
     const free = id >= 10000; // livello a caso: niente lezione iniziale, si parte da un mondo qualsiasi
-    if (!free) {
+    const daily = !free && id >= 3; // dal giorno 3 ogni giorno si apre in un mondo diverso (i primi due restano com'erano)
+    if (!free && !daily) {
     b.act('cimitero'); b.flat(150); b.sign('Tocca per saltare. Tieni premuto per saltare più in alto.'); b.flat(250);
     put('cimitero', 'spine'); b.sign('Troppo largo per saltarlo. Muori nel punto giusto.'); b.flat(180);
     put('cimitero', 'burrone'); b.sign('Chi viene dopo cammina su chi è caduto.'); b.flat(140);
     put('cimitero', shuffle(['spineDoppie', 'fosso', 'scala', 'bloccoSpine', 'distesa', 'muro'])[0]);
     }
     // Tre atti diversi al giorno. In ognuno si alternano abilita' e pedaggi, mai due uguali.
-    for (const act of shuffle(Object.keys(ACTS).filter(k => free || k !== 'cimitero')).slice(0, free ? 4 : 3)) {
+    const acts = daily ? [opener(id), ...shuffle(Object.keys(ACTS).filter(k => k !== opener(id))).slice(0, 3)] : shuffle(Object.keys(ACTS).filter(k => free || k !== 'cimitero')).slice(0, free ? 4 : 3);
+    for (const act of acts) {
       const lib = ACTS[act].lib, names = Object.keys(lib);
       const easy = shuffle(names.filter(k => !lib[k][0])), hard = shuffle(names.filter(k => lib[k][0]));
-      b.act(act); b.flat(b.x ? 230 : 380);
+      const first = daily && !b.x; let hint = 0; b.act(act);
+      if (first) { hard.sort((p, q) => lib[p][0] - lib[q][0]); b.flat(150); b.sign('Tocca per saltare. Tieni premuto per saltare più in alto.'); b.flat(230); } else b.flat(b.x ? 230 : 380);
       const seq = r() < .5 ? [easy[0], hard[0], easy[1], hard[1], easy[2]] : [easy[0], easy[1], hard[0], easy[2], hard[1]];
-      for (const k of seq) put(act, k);
+      for (const k of seq) { // la lezione segue il primo pedaggio, qualunque sia il mondo
+        if (first && lib[k][0] && !hint) { hint = 1; b.flat(60); b.sign('Da qui non si passa da soli. Muori nel punto giusto.'); b.flat(180); put(act, k); b.sign('Chi viene dopo cammina su chi è caduto.'); b.flat(140); } else put(act, k);
+      }
     }
     b.L.len = b.x; b.flat(900); b.L.toll = toll; b.L.id = id;
     return b.L;
