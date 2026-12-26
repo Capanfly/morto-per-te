@@ -1,0 +1,7 @@
+const {chromium,devices}=require('playwright');(async()=>{const O=process.argv[2],b=await chromium.launch(),c=await b.newContext(devices['iPhone 13']),p=await c.newPage(),e=[];p.on('pageerror',x=>e.push(x.message));
+await p.addInitScript(()=>localStorage.setItem('mpt.dopo','1'));await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(400);await p.screenshot({path:O+'/a1.png'});
+const run=()=>p.evaluate(()=>{for(let i=0;i<90000&&__t.s.mode==='play';i++){__t.hold=__t.bot();__t.tick()}for(let i=0;i<40;i++)__t.tick();return[__t.s.mode,document.getElementById('dT').textContent,document.getElementById('dS').textContent,__t.s.C.length].join(' | ')});
+await p.tap('#bSolo');console.log(await run());for(let i=0;i<25&&!(i>4&&await p.isVisible('#dC'));i++){await p.touchscreen.tap(190,300);console.log(await run())}
+await p.waitForTimeout(300);await p.screenshot({path:O+'/a2.png'});if(await p.isVisible('#dC')){await p.tap('#dC');await p.waitForTimeout(200);console.log('copia:',await p.textContent('#dC'),'| riserva visibile',await p.isVisible('#pTxt'));if(await p.isVisible('#pTxt'))await p.tap('#tOk')}
+await p.touchscreen.tap(190,300);await p.waitForTimeout(60);await p.tap('#menu');console.log(await p.textContent('#mInfo'));await p.tap('#mHome');console.log(await p.textContent('#rec'));
+await p.tap('#bDay');console.log('oggi',await p.textContent('#n'),await p.evaluate(()=>__t.s.L.toll));console.log('errori',e);await b.close()})()

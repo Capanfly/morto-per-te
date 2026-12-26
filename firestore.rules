@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function week() { return 'w' + string(int((request.time.toMillis() - 345600000) / 604800000)); }
+    // Giorno del gioco: 1 = 26 dicembre 2026. Tolleranza di un giorno per i fusi orari.
+    function day(n) { return 'd' + string(int((request.time.toMillis() - 1798243200000) / 86400000) + 1 + n); }
+    function daily(b) { return b == day(0) || b == day(-1) || b == day(1); }
+    // Ogni nome appartiene per sempre al primo che lo prende.
+    match /names/{id} {
+      allow get: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.matches('^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ _.-]{1,13}$')
+        && id == 'n_' + request.resource.data.name.lower();
+    }
+    // Un risultato a testa per classifica: solo con il proprio nome, solo se migliora.
+    match /boards/{b}/scores/{uid} {
+      allow read: if b == 'all' || b.matches('^[wd][0-9]+$');
+      allow create, update: if request.auth != null && uid == request.auth.uid
+        && (b == 'all' || b == week() || daily(b))
+        && request.resource.data.keys().hasOnly(['name', 'm', 'at'])
+        && request.resource.data.m is int && request.resource.data.m > 0 && request.resource.data.m <= (daily(b) ? 999 : 5000)
+        && request.resource.data.at == request.time
+        && get(/databases/$(db)/documents/names/$('n_' + request.resource.data.name.lower())).data.uid == request.auth.uid
+        && (resource == null || (daily(b) ? request.resource.data.m < resource.data.m : request.resource.data.m > resource.data.m)); // oggi vince chi ha meno morti
+    }
+  }
+}

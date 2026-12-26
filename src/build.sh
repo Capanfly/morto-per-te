@@ -1,0 +1,8 @@
+#!/bin/sh
+# Unisce tutto in un solo file: index.html
+cd "$(dirname "$0")" && python3 -I -c "
+s=open('index.html').read()
+for f in('engine.js','items.js','worlds.js','online.js','music.js','game.js'):
+    t='<script src=\"%s\"></script>'%f; assert s.count(t)==1
+    s=s.replace(t,'<script>\n'+open(f).read()+'</script>')
+open('../index.html','w').write(s)"

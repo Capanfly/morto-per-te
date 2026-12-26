@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Morto per te</title>
+<meta name="claude:search" content="Gioco platform a un solo tasto, in italiano. Il personaggio corre da solo e chi muore resta nel livello come piattaforma per chi viene dopo; vince chi arriva in fondo con meno morti. Livello nuovo ogni giorno, sei mondi con regole diverse (cimitero, fabbrica, luna, inferno, grotta, circo), livelli casuali, una modalità solitario infinita con una sola vita e punteggio in metri e classifiche per nome, skin e cappelli sbloccabili con un pass gratuito e modalità gruppo a turni con codice da incollare in chat. Musica elettronica generata dal vivo che cambia in ogni mondo. Grafica cartoon piatta e colorata. Simile a un runner tipo Geometry Dash con cadaveri.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2d1033;--paper:#fff6ee;--acc:#ffe03d;--hot:#d92d3a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#ff6a55;color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif}
+body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;min-height:48px;border:0;border-radius:14px;padding:10px 20px;font-weight:800;cursor:pointer;background:#f1dfd6}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}
+button.go{background:var(--acc);box-shadow:0 4px 0 #c99a00}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input,textarea{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:11px 13px;user-select:text;-webkit-user-select:text}
+textarea{height:78px;resize:none;font-size:16px}
+label{font-weight:700;display:block}label>*{margin-top:5px;font-weight:500}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+#hud button{pointer-events:auto;background:var(--ink);color:#fff;padding:0 14px;min-height:44px;font-size:14px}
+#n{font:400 26px/1 "Bowlby One",Impact,sans-serif;color:var(--ink);white-space:nowrap}
+#bar{flex:1;height:12px;border-radius:9px;background:#2d103333;position:relative}
+#fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;width:0}
+#bar i{position:absolute;top:-3px;width:4px;height:18px;border-radius:2px;background:#fff;margin-left:-2px}
+#home{position:fixed;left:0;right:0;top:0;padding:max(5vh,20px) 20px 0;text-align:center;display:grid;justify-items:center;gap:12px}
+#home h1{font-size:clamp(46px,11vw,104px);color:var(--ink)}
+#home p{font-size:18px;font-weight:700;max-width:32em;text-wrap:balance}
+.night #n,.night #home h1,.night #home>p,.night #home small{color:#fff6ee}.night #bar{background:#fff6ee55}.night #fill{background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#home .row button{min-width:150px}#home .row button:not(.go){background:var(--paper)}
+#home small{font-size:14px;font-weight:700}
+#dead{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));margin:auto;max-width:460px;text-align:center;color:#fff;pointer-events:none}
+#dead button{pointer-events:auto;margin-top:10px;color:var(--ink);min-height:44px;font-size:15px}#dead h2{font-size:26px}#dead p{font-size:17px;margin-top:4px}#dead small{font-size:14px;opacity:.85}
+.panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:#2d103399}
+.panel>div{background:var(--paper);border-radius:24px;padding:24px;width:min(440px,100%);display:grid;gap:14px}
+.panel h2{font-size:32px}
+.panel header{display:flex;align-items:center;gap:14px;position:sticky;top:-16px;z-index:1;background:var(--paper);padding:10px 0;margin:-10px 0}
+button.back{flex:none;width:52px;height:52px;min-height:52px;padding:0!important;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .12s;position:relative}
+button.back::after{content:"";position:absolute;inset:-8px}button.back:active{transform:translateX(-4px) scale(.94)}
+.back svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-3px}
+@media(prefers-reduced-motion:no-preference){.panel:not([hidden])>div{animation:up .2s cubic-bezier(.2,1.3,.5,1)}@keyframes up{from{transform:translateY(24px) scale(.97);opacity:0}}}
+.panel .row{justify-content:stretch}.panel .row button{flex:1 1 150px}
+#big{font:400 88px/.9 "Bowlby One",Impact,sans-serif;color:var(--hot)}
+ol{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto}
+li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{flex:1;overflow-wrap:anywhere}
+#dead small.new{color:var(--acc);font-size:17px;font-weight:800;opacity:1}.note{font-size:14px}
+.track{height:14px;border-radius:9px;background:#2d103326;overflow:hidden}.track div{height:100%;background:var(--hot)}
+.tabs{display:flex;gap:6px}.tabs button{flex:1 1 auto;padding:8px 6px;font-size:15px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#aG{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));grid-auto-rows:max-content;gap:8px;max-height:38vh;overflow:auto;padding:4px;touch-action:pan-y}
+#aG button{display:grid;justify-items:center;align-content:start;padding:6px 6px 10px;border-radius:16px;font-size:14px;line-height:1.2;touch-action:pan-y}
+#aG span{font-weight:500;font-size:13px;margin-top:3px}#aG canvas{position:static;width:72px;height:72px;touch-action:pan-y}#aG .lock{filter:grayscale(1);opacity:.35}
+#aG button:disabled{cursor:default;color:inherit;background:#f8eae2}#aG [aria-pressed=true]{background:var(--acc)}
+#tL{max-height:42vh}#tL li{padding:9px 10px}#tL li span:first-child{width:2.2em;font-weight:800}#tL .me{background:var(--acc);border-radius:10px}#wR:empty,#tS:empty{display:none}#dR{font-weight:800}
+.err{color:#b3142a;font-weight:700}
+@media(max-width:560px){#hud{flex-wrap:wrap;gap:8px}#n{flex:1}#bar{order:9;flex:0 0 100%}}
+@media(max-height:480px){#home{gap:7px;padding-top:12px}#home h1{font-size:44px}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
+</style></head><body>
+<canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
+<div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
+<div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
+<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button></div><small id="rec"></small></div>
+<div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
+
+<div class="panel" id="pMenu" hidden><div><header><button class="back" id="mBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In pausa</h2></header><p id="mInfo"></p><div class="row"><button class="go" id="mGo">Continua</button><button id="mRe">Ricomincia da zero</button><button id="mHome">Esci</button></div></div></div>
+
+<div class="panel" id="pJoin" hidden><div><header><button class="back" id="jNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In gruppo</h2></header><p>Una vita a testa, tutti nello stesso livello. Muori, poi passi il telefono o mandi il codice in chat.</p>
+<label>Il tuo nome<input id="nome" maxlength="14" autocomplete="off"></label>
+<label>Le tue ultime parole<input id="parole" maxlength="40" autocomplete="off" placeholder="Le legge chi ti calpesta"></label>
+<label>Hai ricevuto un codice? Incolla qui il messaggio<textarea id="code" autocomplete="off" spellcheck="false"></textarea></label>
+<button id="jOld">Riprendi l’ultimo gruppo</button>
+<p class="err" id="jErr" hidden></p>
+<div class="row"><button class="go" id="jGo">Gioca</button></div></div></div>
+
+<div class="panel" id="pPass" hidden><div><header><button class="back" id="sNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="sT"></h2></header><p id="sP"></p>
+<button class="go" id="sCopy">Copia il messaggio per la chat</button>
+<label>Oppure passa il telefono a<input id="next" maxlength="14" autocomplete="off" placeholder="Nome di chi gioca ora"></label>
+<p class="err" id="sErr" hidden></p>
+<div class="row"><button id="sGo">Tocca a me</button></div></div></div>
+
+<div class="panel" id="pWin" hidden><div><header><button class="back" id="wHome" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="wT"></h2></header><div class="row" style="align-items:end;justify-content:start"><span id="big"></span><b id="wS"></b></div><b id="wR"></b><p id="wX"></p><p id="wP"></p><ol id="wL"></ol>
+<button class="go" id="wCopy">Copia il risultato</button><div class="row"><button id="wRe">Rigioca con meno morti</button><button id="wRnd">Un altro livello</button><button id="wTop">Classifica</button></div></div></div>
+
+<div class="panel" id="pName" hidden><div><h2>Come ti chiami?</h2><p>Il nome comparirà in classifica accanto ai tuoi risultati. Lo vedono tutti, quindi va benissimo un soprannome.</p>
+<label>Nome<input id="chi" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label><p class="err" id="cErr" hidden></p>
+<button class="go" id="cGo">Entra</button><button id="cNo">Più tardi</button></div></div>
+
+<div class="panel" id="pTop" hidden><div><header><button class="back" id="tNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Classifica</h2></header><div class="tabs" id="tT"><button data-b="d">Oggi</button><button data-b="w">Settimana</button><button data-b="all">Di sempre</button></div>
+<p id="tD"></p><b id="tMe"></b><p id="tS" aria-live="polite"></p><ol id="tL"></ol><button id="tN">Scegli il tuo nome</button><div class="row"><button class="go" id="tGo">Gioca in solitario</button></div></div></div>
+
+<div class="panel" id="pArm" hidden><div><header><button class="back" id="aNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Armadio</h2></header><p id="aP"></p><div class="track"><div id="aF"></div></div>
+<div class="tabs" id="aT"><button data-t="p">Pass</button><button data-t="s">Skin</button><button data-t="h">Cappelli</button><button data-t="t">Scie</button></div>
+<div id="aG"></div><p class="note">Guadagni anime morendo lontano, calpestando chi è caduto e arrivando in fondo. È tutto gratis e non scade.</p></div></div>
+
+<div class="panel" id="pTxt" hidden><div><h2>Copia da qui</h2><p>Il browser non mi lascia copiare da solo. Seleziona il testo e copialo.</p><textarea id="txt" readonly style="height:170px"></textarea><button class="go" id="tOk">Fatto</button></div></div>
+<script src="engine.js"></script><script src="items.js"></script><script src="worlds.js"></script><script src="online.js"></script><script src="music.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,5 @@
+// La musica dentro il gioco: parte, cambia mondo, si attenua, si spegne
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch({args:['--autoplay-policy=user-gesture-required']}),c=await b.newContext(devices['iPhone 13']),p=await c.newPage(),e=[];p.on('pageerror',x=>e.push(x.message));await p.addInitScript(()=>localStorage.setItem('mpt.dopo','1'));
+await p.goto('file://'+__dirname+'/../index.html');await p.tap('#bDay');await p.waitForTimeout(1200);const s=()=>p.evaluate(()=>[__t.ac.state,__t.mus.playing,__t.mus.step]);const a=await s();await p.waitForTimeout(1000);const d=await s();console.log('suona',a.join(),d.join(),d[2]>a[2]?'ok':'NO');
+const l=[];for(let i=0;i<3;i++){await p.tap('#snd');l.push(await p.textContent('#snd'))}console.log(l.join('>'));
+await p.evaluate(()=>{for(let j=0;j<200000&&__t.s.mode!=='win';j++){if(__t.s.mode==='dead')document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if(__t.s.mode==='play')__t.hold=__t.bot();__t.tick()}});console.log('fine',await p.evaluate(()=>__t.s.mode),'errori',e);await b.close()})()
