@@ -62,11 +62,16 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 @media(max-width:560px){#hud{flex-wrap:wrap;gap:8px}#n{flex:1}#bar{order:9;flex:0 0 100%}}
 @media(max-height:480px){#home{gap:7px;padding-top:12px}#home h1{font-size:44px}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
 #bApp{flex:1 1 100%;max-width:310px}#iL{margin:0;padding:0 0 0 1.4em;display:grid;gap:10px}#iL{list-style:decimal}#iL li{display:list-item;padding:0;border:0}
+#bDay{flex:1 1 100%;max-width:310px}@media(max-width:350px){#home .row button{min-width:132px;padding:10px 6px}}
+#dCode{text-transform:uppercase;font-weight:800;letter-spacing:.2em;text-align:center;font-size:20px}
+#rC{font:400 40px/1 "Bowlby One",Impact,sans-serif;letter-spacing:.12em;text-align:center}
+#rL{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rL li{display:flex;align-items:center;gap:10px;font-weight:700}#rL i{width:22px;height:26px;border-radius:11px;border:2.5px solid var(--ink);flex:none}#rL small{margin-left:auto;font-size:14px;font-weight:500}
+#rV{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#rV button{padding:0;min-height:46px}#rV button[aria-pressed=true]{background:var(--ink);color:#fff}#rV button:disabled{opacity:.35}
 </style></head><body>
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
 <div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
-<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
+<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bDuo" hidden>Legati, da 2 a 4</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
 <div class="panel" id="pMenu" hidden><div><header><button class="back" id="mBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In pausa</h2></header><p id="mInfo"></p><div class="row"><button class="go" id="mGo">Continua</button><button id="mRe">Ricomincia da zero</button><button id="mHome">Esci</button></div></div></div>
@@ -100,6 +105,14 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div id="aG"></div><p class="note">Guadagni anime morendo lontano, calpestando chi è caduto e arrivando in fondo. È tutto gratis e non scade.</p></div></div>
 
 <div class="panel" id="pApp" hidden><div><header><button class="back" id="iNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Sulla Home</h2></header><p id="iP"></p><ol id="iL"></ol><p class="note" id="iN"></p><button class="go" id="iGo">Installa</button><button id="iCopy">Copia il link</button></div></div>
+
+<div class="panel" id="pDuo" hidden><div><header><button class="back" id="dNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Legati</h2></header><p>Da due a quattro amici, ognuno col suo telefono, legati alla stessa corda. Se uno cade, l’altro lo tiene. Passate tutti o nessuno.</p>
+<button class="go" id="dNew">Crea una stanza</button>
+<label>Hai ricevuto un codice?<input id="dCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 caratteri"></label><button id="dJoin">Entra</button>
+<p class="err" id="dErr" hidden></p></div></div>
+
+<div class="panel" id="pRoom" hidden><div><header><button class="back" id="rNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="rT">Stanza</h2></header><p id="rP" aria-live="polite"></p><div id="rC"></div><button id="rShare">Invita gli amici</button><ul id="rL"></ul>
+<div id="rV" role="group" aria-label="Livello"></div><button class="go" id="rGo">Si parte</button><p class="note" id="rN"></p></div></div>
 
 <div class="panel" id="pTxt" hidden><div><h2>Copia da qui</h2><p>Il browser non mi lascia copiare da solo. Seleziona il testo e copialo.</p><textarea id="txt" readonly style="height:170px"></textarea><button class="go" id="tOk">Fatto</button></div></div>
 <script>
@@ -485,7 +498,266 @@ const ONLINE = (() => {
     const r = await call(`${url}/boards/${b}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'm' }, op: asc(b) ? 'LESS_THAN' : 'GREATER_THAN', value: { integerValue: String(m) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
     return +r[0].result.aggregateFields.n.integerValue + 1;
   }
-  return { get on() { return !!CFG.project; }, week, uid, claim, sync, top, rank };
+  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, sync, top, rank };
+})();
+</script><script>
+// Legati: da due a quattro giocatori in cordata. Motore puro a passi fissi di 1/60 s, y verso il basso.
+const DUO = (() => {
+  const V = 3.2, JUMP = -10.8, HEAD = 30, H = 28, GAP = 46;
+  // --- Livelli: pezzi con un punto di ripartenza ciascuno. I giocatori sono 0..N-1: giallo, blu, rosa, verde.
+  function make(def, N) {
+    const L = { N, n: def.n, k: def.k, G: def.G || .6, R: def.R || 150, segs: [], spikes: [], gates: [], bridges: [], saws: [], balls: [], pads: [], ceils: [], signs: [], cps: [], need: [], len: 0 };
+    const tall = (Math.min(N, 3) - 2) * HEAD; let x = 0, y = 0; // in tre o quattro i muri e le campane alte chiedono una persona in piu' nella torre
+    const gate = (bells, together) => { b.flat(150); L.gates.push({ x, y, together: !!together, bells: bells.map(([c, h], i) => ({ c, x: x - 24 - i * 34, y: y - h })) }); b.flat(60); };
+    const b = {
+      N, flat(w) { const s = L.segs[L.segs.length - 1]; if (s && s.y === y && s.b === x) s.b += w; else L.segs.push({ a: x, b: x + w, y }); x += w; },
+      say(s) { L.signs.push({ x: x + 190, y, s }); },
+      cp(need) { L.cps.push({ x: x + 20, y }); L.need.push(!!need); b.flat(150 + N * 46); },
+      spike(w) { L.spikes.push({ a: x, b: x + w, y }); b.flat(w); }, pit(w) { x += w; },
+      up(h) { b.flat(N * 24); y -= h + tall; L.tops = (L.tops || 0) + 1; b.flat(230); }, down() { y = 0; b.flat(140); },
+      each(h) { gate([...Array(N).keys()].map(c => [c, h])); }, all(h) { gate([...Array(N).keys()].map(c => [c, h]), 1); }, // ognuno la sua / tutti insieme
+      high(c, h) { gate([[c % N, h + tall]]); },
+      // Il ponte regge solo certi colori: gli altri si fanno portare. In quattro portano in due.
+      ride(c, w, h) { const on = N < 3 ? [c] : [c, (c + 1) % N], off = [...Array(N).keys()].filter(i => !on.includes(i)); gate(off.map(i => [i, h])); L.bridges.push({ a: x, b: x + w, y, on }); x += w; b.flat(160); },
+      saw(h, r, ax, ay, per, ph = 0) { L.saws.push({ x, y: y - h, r, ax, ay, per, ph }); },
+      ball(r) { L.balls.push({ x: x + 440, y: y - r, r, at: x }); },
+      pad() { L.pads.push({ a: x, b: x + 40, y }); b.flat(40); }, ceil(d, w, h) { L.ceils.push({ a: x + d, b: x + d + w, y: y - h }); }
+    };
+    def.f(b); b.flat(260); L.len = x - 60; b.flat(900); return L;
+  }
+  const LEVELS = [
+    { n: 'Guinzaglio', k: 'cimitero', f(b) {
+      b.cp(); b.say('Tocca per saltare. Siete legati: passate tutti o nessuno.'); b.flat(200); b.spike(36); b.flat(220); b.spike(36); b.flat(120);
+      b.cp(); b.say('Se cadi e chi ti è legato è a terra, la corda ti salva.'); b.flat(120); b.pit(80); b.flat(260); b.pit(90); b.flat(100);
+      b.cp(); b.say('Troppo alto. Salite uno sulla testa dell’altro.'); b.flat(120); b.up(112); b.flat(150); b.down();
+      b.cp(); b.spike(36); b.flat(200); b.pit(90); b.flat(160); } },
+    { n: 'Scala umana', k: 'cimitero', f(b) {
+      b.cp(); b.flat(60); b.up(112); b.flat(60); b.spike(36); b.flat(80);
+      b.cp(); b.up(-30); b.pit(80); b.flat(200); b.down();
+      b.cp(); b.pit(90); b.flat(200); b.spike(44); b.flat(200); b.pit(95); b.flat(120);
+      b.cp(); b.up(115); b.flat(50); b.down(); b.flat(80); } },
+    { n: 'Suona e apri', k: 'fabbrica', f(b) {
+      b.cp(1); b.say('Ogni campana sente solo il suo colore.'); b.flat(120); b.each(95); b.flat(60);
+      b.cp(); b.flat(60); b.saw(0, 22, 0, 0, 120); b.flat(220); b.saw(0, 22, 0, 0, 120); b.flat(150);
+      b.cp(); b.say('Questa è in alto. Fate la torre.'); b.flat(80); b.high(1, 160); b.flat(80);
+      b.cp(); b.high(0, 160); b.pit(85); b.flat(160); } },
+    { n: 'Al tre', k: 'fabbrica', f(b) {
+      b.cp(1); b.say('Tutte insieme, un colpo solo. Contate fino a tre.'); b.flat(120); b.all(100); b.flat(80);
+      b.cp(); b.flat(80); b.saw(70, 18, 0, 62, 130); b.flat(280); b.saw(70, 18, 0, 62, 130, .5); b.flat(180);
+      b.cp(1); b.up(112); b.all(100); b.down(); b.flat(60);
+      b.cp(1); b.spike(40); b.flat(180); b.high(0, 160); b.flat(60); b.high(1, 160); b.flat(60); } },
+    { n: 'A cavalluccio', k: 'inferno', f(b) {
+      b.cp(1); b.say('Il ponte regge solo i suoi colori. Gli altri si fanno portare.'); b.flat(100); b.ride(0, 330, 160);
+      b.cp(); b.say('Arriva qualcosa.'); b.flat(160); b.ball(20); b.flat(460);
+      b.cp(1); b.say('Adesso il contrario.'); b.flat(60); b.ride(1, 330, 160);
+      b.cp(); b.ball(20); b.flat(340); b.pit(90); b.flat(200); } },
+    { n: 'Testa bassa', k: 'grotta', f(b) {
+      b.cp(); b.say('Soffitto basso: salti piccoli.'); b.flat(100); b.ceil(-60, 200, 104); b.spike(30); b.flat(260); b.ceil(-60, 200, 104); b.spike(30); b.flat(180);
+      b.cp(); b.flat(60); b.up(112); b.pit(85); b.flat(200); b.down();
+      b.cp(1); b.ride(0, 260, 160); b.flat(40);
+      b.cp(1); b.all(100); b.flat(60); b.saw(0, 22, 0, 0, 120); b.flat(200); } },
+    { n: 'Passi leggeri', k: 'luna', G: .42, R: 190, f(b) {
+      b.cp(); b.say('Qui si pesa poco. I salti durano di più.'); b.flat(120); b.pit(130); b.flat(300); b.pit(130); b.flat(160);
+      b.cp(); b.flat(60); b.up(155); b.flat(80); b.down(); b.flat(60);
+      b.cp(1); b.ride(1, 420, 205); b.flat(60);
+      b.cp(1); b.all(140); b.pit(130); b.flat(240); b.up(155); b.down(); } },
+    { n: 'Numero da circo', k: 'circo', f(b) {
+      b.cp(); b.say('Il trampolino lancia uno alla volta.'); b.flat(130); b.pad(); b.pit(150); b.flat(280);
+      b.cp(1); b.say('Porta chi hai in testa, salta, e fallo saltare da lassù.'); b.flat(120); b.high(1, 222); b.flat(80);
+      b.cp(1); b.high(0, 222); b.flat(80); b.ball(22); b.flat(460);
+      b.cp(); b.up(112); b.flat(60); b.pad(); b.pit(150); b.flat(260); b.down(); } },
+    { n: 'Fiducia', k: 'inferno', f(b) {
+      b.cp(1); b.ride(1, 300, 160); b.flat(100); b.spike(44); b.flat(140);
+      b.cp(1); b.up(112); b.pit(90); b.flat(220); b.all(100); b.down();
+      b.cp(); b.ball(20); b.flat(340); b.pit(90); b.flat(260); b.saw(70, 18, 0, 62, 120); b.flat(200);
+      b.cp(1); b.ride(0, 380, 160); b.flat(40); } },
+    { n: 'Finché morte', k: 'circo', f(b) {
+      b.cp(); b.up(112); b.cp(1); b.ride(0, 300, 160); b.flat(60); b.down();
+      b.cp(1); b.spike(40); b.flat(220); b.pit(90); b.flat(220); b.all(100); b.flat(60);
+      b.cp(); b.saw(70, 18, 0, 62, 110); b.flat(260); b.ball(20); b.flat(460); b.pad(); b.pit(150); b.flat(280);
+      b.cp(1); b.ride(1, 420, 160); b.flat(60); b.up(112); b.flat(100); b.down(); } }
+  ];
+  const cache = {}, level = (i, N) => cache[i + '.' + N] || (cache[i + '.' + N] = make(LEVELS[i], N));
+
+  const who = (x, y) => ({ x, y, vy: 0, vx: V, g: true, buf: 0, co: 0, held: false, cut: false, on: -1, haul: -1, back: 0, free: false, wall: false, ly: y });
+  function start(L, cp = 0) {
+    const c = L.cps[cp]; return { t: 0, cp, falls: 0, dead: null, won: false, P: Array.from({ length: L.N }, (_, i) => who(c.x + GAP * (L.N - 1 - i), c.y)), open: L.gates.map(g => g.x < c.x), rung: L.gates.map(g => g.bells.map(() => -1e6)), balls: L.balls.map(z => z.at < c.x - 100 ? -1e6 : null), save: Array(L.N).fill(0) };
+  }
+  const copy = s => ({ ...s, dead: s.dead && { ...s.dead }, P: s.P.map(p => ({ ...p })), open: [...s.open], rung: s.rung.map(r => [...r]), balls: [...s.balls], save: [...s.save] });
+  function ground(L, x, i) {
+    for (const s of L.segs) if (x >= s.a && x < s.b) return s; for (const s of L.bridges) if (s.on.includes(i) && x >= s.a && x < s.b) return s; return null;
+  }
+  const sawAt = (z, t) => { const a = (t / z.per + z.ph) * 6.2832; return { x: z.x + z.ax * Math.sin(a), y: z.y + z.ay * Math.sin(a) }; };
+  const links = (N, i) => i === 0 ? [1] : i === N - 1 ? [i - 1] : [i - 1, i + 1];
+
+  // Un passo. hold[i] = il giocatore i preme. ev raccoglie cio' che si deve sentire e vedere. Cadute e ripartenze fanno parte dello stato.
+  function step(s, hold, L, ev = []) {
+    const P = s.P, N = P.length; s.t++; if (s.won) return ev;
+    if (s.dead) { if (s.t - s.dead.t > 55) { const n = start(L, s.cp); n.t = s.t; n.falls = s.falls; n.save = s.save; P.forEach((p, i) => n.P[i].held = !!hold[i]); Object.assign(s, n); ev.push(['back']); } return ev; }
+    let dead = null; const dist = (i, j) => Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y);
+    const firm = i => { const p = P[i], f = ground(L, p.x, i); return p.g && p.on < 0 && p.haul < 0 && f && !f.on; }; // a terra dove regge tutti
+    const inPit = i => { const p = P[i]; return p.haul < 0 && !p.g && p.y > p.ly + 24 && !ground(L, p.x, i); };
+    // corda: chi e' appeso o bloccato sotto un muro viene tirato dal compagno di cordata che ha i piedi a terra
+    for (let i = 0; i < N; i++) { const p = P[i]; if (p.haul >= 0) continue; const pit = inPit(i); if (!pit && !p.wall) continue;
+      for (const j of links(N, i)) { const a = P[j]; if (!firm(j)) continue;
+        if (pit ? p.y > a.y + 12 : dist(i, j) > L.R - 4 && a.y < p.y - 20) { p.haul = j; p.back = p.x > a.x ? 110 : 0; p.vy = 0; p.g = false; p.on = -1; ev.push(['haul', i, pit]); if (pit) s.save[j]++; break; } } }
+    const pulls = i => P.some((p, k) => k !== i && p.haul === i);
+    // appesi in catena: finche' in cordata c'e' un appiglio nessuno precipita
+    const held = new Set(); for (let i = 0; i < N; i++) if (firm(i) || P[i].haul >= 0) held.add(i); for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) if (!held.has(i) && inPit(i) && links(N, i).some(j => held.has(j))) held.add(i);
+    const depth = i => { let d = 0, k = i; while (P[k].on >= 0 && d < N) { k = P[k].on; d++; } return d; };
+    const order = [...Array(N).keys()].map(i => [depth(i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[1]); // chi porta si muove prima
+    for (const i of order) {
+      const p = P[i], h = !!hold[i]; if (h && !p.held) p.buf = 7; p.held = h;
+      if (p.haul >= 0) {
+        const a = P[p.haul]; p.wall = false; const tx = p.back ? a.x + 14 : a.x - 20;
+        if (p.y > a.y - 34 && Math.abs(p.x - tx) > 5) p.y = Math.max(a.y - 34, p.y - 5);
+        else { p.x += Math.max(-4.5, Math.min(4.5, tx - p.x)); if (Math.abs(p.x - tx) < 5) { if (!ground(L, p.x, i)) p.x = a.x; p.haul = -1; p.free = true; p.vy = 0; p.ly = a.y; } }
+        continue;
+      }
+      if (pulls(i)) { // fa forza: fermo, e se serve arretra per lasciare la rincorsa
+        p.buf = 0; p.vx = 0; const q = P.find(k => k.haul === i && k.back > 0); if (q) { const f = ground(L, p.x - 14, i); if (f && f.y === p.y && !L.spikes.some(z => p.x - 12 > z.a - 20 && p.x - 12 < z.b + 10)) { p.x -= 2.5; p.vx = -2.5; q.back = Math.max(1e-9, q.back - 2.5); } } continue;
+      }
+      if (p.buf > 0 && (p.g || p.co > 0)) { p.vy = JUMP; p.g = false; p.on = -1; p.co = p.buf = 0; p.cut = false; ev.push(['jump', i]); }
+      if (p.buf) p.buf--; if (p.co) p.co--;
+      if (!h && !p.cut && p.vy < -4) { p.vy = -4; p.cut = true; }
+      p.vy = Math.min(p.vy + L.G, 13);
+      let v = V, ah = -1; for (let j = 0; j < N; j++) if (j !== i && P[j].haul < 0 && (P[j].x > p.x || P[j].x === p.x && j < i) && (ah < 0 || P[j].x < P[ah].x)) ah = j; // chi ho subito davanti
+      if (p.on >= 0) v = P[p.on].vx;
+      else {
+        if (ah >= 0) { const a = P[ah], gap = a.x - p.x; if (gap > GAP + 12) v = V * 1.14; if (p.g && a.g && a.on < 0 && Math.abs(a.y - p.y) < 2 && gap < 24) v = a.vx < .1 ? 0 : Math.min(V * .45, Math.max(0, a.vx)); if (a.vx < 0 && gap < 40 && p.g && ground(L, p.x - 14, i)) v = a.vx; }
+        for (const j of links(N, i)) if (P[j].x < p.x && dist(i, j) >= L.R) v = 0; // corda tesa: aspetta
+      }
+      if (inPit(i)) v = 0;
+      let nx = p.x + v; p.wall = false; const f = ground(L, nx + 9, i);
+      if (v > 0 && f && f.y < p.y - 7 && !f.on) { nx = Math.max(Math.min(nx, f.a - 9.01), p.x); p.wall = true; }
+      else if (v === 0) { const w = ground(L, p.x + 9 + V, i); if (w && w.y < p.y - 7 && !w.on) p.wall = true; }
+      L.gates.forEach((g, k) => { if (!s.open[k] && p.x < g.x && nx + 10 > g.x) nx = Math.max(p.x, g.x - 10); });
+      if (p.on >= 0 && P[p.on].x === nx) p.vx = P[p.on].vx; else p.vx = nx - p.x; p.x = nx;
+      const was = p.g; let ny = p.y + p.vy, top = 1e9, on = -1;
+      if (p.vy >= 0) {
+        for (const e of [-7, 7]) { const q = ground(L, p.x + e, i); if (q && q.y < top && p.y <= q.y + 8) top = q.y; }
+        if (!p.free) for (let j = 0; j < N; j++) { const a = P[j], hd = a.y - HEAD; if (j === i || a.haul >= 0 || Math.abs(p.x - a.x) >= 19 || hd >= top) continue; let k = j, loop = false; while (P[k].on >= 0) { k = P[k].on; if (k === i) { loop = true; break; } } if (loop) continue; if (p.on !== j && P.some((q, m) => m !== i && q.on === j)) continue; if (p.y <= hd + 9 + Math.max(0, -a.vy)) { top = hd; on = j; if (p.on === j) ny = Math.max(ny, hd); } }
+      }
+      if (ny >= top) { if (!was) ev.push(['land', i, p.vy, on]); ny = top; p.vy = 0; p.g = true; p.on = on; p.free = false; if (on < 0) p.ly = top;
+        if (on < 0) for (const z of L.pads) if (p.x > z.a && p.x < z.b && p.y === z.y) { p.vy = -15.5; p.g = false; p.cut = true; ev.push(['pad', i]); } }
+      else { p.g = false; p.on = -1; if (was && p.vy >= 0) p.co = 5; }
+      p.y = ny;
+      if (inPit(i)) { if (held.has(i)) { const m = Math.max(...links(N, i).filter(j => held.has(j)).map(j => P[j].y)) + 95; if (p.y > m) { p.y = m; p.vy = 0; } } else if (p.y > p.ly + 420) dead = { c: 'fosso', i }; }
+      for (const z of L.spikes) if (p.g && p.on < 0 && p.y === z.y && p.x > z.a && p.x < z.b) dead = { c: 'spine', i };
+      for (const z of L.ceils) if (p.x + 7 > z.a && p.x - 7 < z.b && p.y - H < z.y + 12) dead = { c: 'soffitto', i };
+      const hit = (x, y, r) => (p.x - x) ** 2 + (p.y - 14 - y) ** 2 < (r + 8) ** 2;
+      for (const z of L.saws) { const o = sawAt(z, s.t); if (hit(o.x, o.y, z.r)) dead = { c: 'sega', i }; }
+      L.balls.forEach((z, k) => { if (s.balls[k] != null && hit(s.balls[k], z.y, z.r)) dead = { c: 'masso', i }; });
+      L.gates.forEach((g, k) => { if (s.open[k]) return; g.bells.forEach((q, j) => { if (q.c === i && Math.abs(p.x - g.x) < 130 && Math.abs(p.y - 14 - q.y) < 24) { if (s.t - s.rung[k][j] > 40) ev.push(['bell', i, j]); s.rung[k][j] = s.t; } }); });
+    }
+    const xs = P.map(p => p.x), max = Math.max(...xs), min = Math.min(...xs);
+    L.balls.forEach((z, k) => { if (s.balls[k] == null) { if (max > z.at) { s.balls[k] = z.x; ev.push(['ball']); } } else s.balls[k] -= 2.2; });
+    L.gates.forEach((g, k) => { if (!s.open[k] && g.bells.every((q, j) => s.rung[k][j] > 0 && (!g.together || s.t - s.rung[k][j] < 28))) { s.open[k] = true; ev.push(['open', k]); } });
+    if (dead) { s.dead = { ...dead, t: s.t }; s.falls++; ev.push(['dead', dead.i, dead.c]); return ev; }
+    const nx = L.cps[s.cp + 1]; if (nx && min >= nx.x && P.every(p => p.haul < 0) && P.some((p, i) => firm(i) && p.y === nx.y)) { s.cp++; ev.push(['cp']); }
+    if (min >= L.len) { s.won = true; ev.push(['win']); } return ev;
+  }
+
+  // Ognuno simula tutto sul proprio telefono: il proprio salto e' immediato, quelli degli altri arrivano con l'ora in cui sono avvenuti
+  // e il gioco ricalcola da li'. Chi ospita manda ogni tanto lo stato definitivo, che corregge ogni differenza.
+  const KEEP = 180;
+  class Roll {
+    constructor(L, boss = false) { this.boss = boss; this.seen = Array.from({ length: L.N }, () => new Map()); this.L = L; this.s = start(L); this.t = 0; this.h = new Map([[0, copy(this.s)]]); this.inp = Array.from({ length: L.N }, () => [[-1, 0]]); this.dirty = Infinity; this.floor = 0; }
+    at(i, t) { const a = this.inp[i]; for (let k = a.length - 1; k >= 0; k--) if (a[k][0] <= t) return a[k][1]; return 0; }
+    // eventi [istante, premuto]. Chi ospita sposta avanti quelli arrivati oltre `min`, cosi' cio' che ha gia' dichiarato definitivo non cambia.
+    add(i, evs, min = this.floor) {
+      const a = this.inp[i], seen = this.seen[i]; for (const e of evs) { let [t, v] = e; if (!Number.isInteger(t) || t < 0 || seen.get(t) === v) continue; seen.set(t, v); if (this.boss && t <= min) t = min + 1;
+        const k = a.findIndex(x => x[0] === t); if (k >= 0) a[k][1] = v; else { a.push([t, v]); a.sort((x, y) => x[0] - y[0]); } if (t <= this.t) this.dirty = Math.min(this.dirty, Math.max(t, this.floor + 1)); }
+      while (a.length > 60 && a[1][0] < this.t - KEEP) a.shift(); if (seen.size > 300) for (const t of seen.keys()) if (t < this.t - 900) seen.delete(t);
+    }
+    recent(i, n = 14) { return this.inp[i].slice(-n).filter(e => e[0] >= 0); }
+    fix() { if (this.dirty > this.t) { this.dirty = Infinity; return null; } const t0 = this.h.get(this.dirty - 1); if (!t0) { this.dirty = Infinity; return null; } const to = this.t, ev = []; this.s = copy(t0); this.t = this.dirty - 1; this.dirty = Infinity; while (this.t < to) ev.push(...this.next().map(e => [this.t, ...e])); return ev; }
+    next() { this.t++; const ev = step(this.s, this.inp.map((_, i) => this.at(i, this.t)), this.L); this.h.set(this.t, copy(this.s)); this.h.delete(this.t - KEEP); return ev; }
+    snap(t) { return this.h.get(t); }
+    adopt(t, s) { // stato definitivo di chi ospita
+      if (t <= this.floor) return false; this.floor = t; const m = this.h.get(t), near = (a, b) => Math.abs(a - b) < .01;
+      if (m && m.cp === s.cp && m.falls === s.falls && !!m.dead === !!s.dead && m.won === s.won && m.P.every((p, i) => near(p.x, s.P[i].x) && near(p.y, s.P[i].y) && near(p.vy, s.P[i].vy) && p.haul === s.P[i].haul && p.on === s.P[i].on) && m.open.every((o, i) => o === s.open[i])) return false;
+      this.h.set(t, copy(s)); if (t >= this.t) { this.s = copy(s); this.t = t; this.dirty = Infinity; } else this.dirty = Math.min(this.dirty, t + 1); return true;
+    }
+  }
+  return { LEVELS, level, start, step, copy, ground, sawAt, links, Roll, HEAD, count: LEVELS.length };
+})();
+</script><script>
+// Stanze per giocare insieme, ognuno dal suo telefono. Collegamento diretto (WebRTC) quando la rete lo permette,
+// altrimenti i messaggi passano dal database. Chi crea la stanza fa da centro: gli altri parlano solo con lui.
+const NET = (() => {
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', now = () => performance.now();
+  const url = async p => `${ONLINE.rt}/rooms/${p}.json?${ONLINE.ns}auth=${await ONLINE.token()}`;
+  async function req(method, p, body, more) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    try { const r = await fetch(await url(p), { method, signal: c.signal, body: body === undefined ? undefined : JSON.stringify(body), ...more }); if (r.status === 401) ONLINE.stale(); if (!r.ok) { const e = Error('http ' + r.status); e.status = r.status; throw e; } return await r.json().catch(() => null); } finally { clearTimeout(t); }
+  }
+  class Room {
+    constructor(code, host) { this.code = code; this.host = host; this.me = ONLINE.uid(); this.tree = null; this.peers = new Map(); this.onroom = this.onmsg = this.ongone = () => {}; this.dead = false; this.busy = false; this.next = null; this.lastPut = 0; }
+    async listen() {
+      if (this.dead) return; const es = this.es = new EventSource(await url(this.code)); if (this.dead) return es.close();
+      const on = (patch, e) => { const { path, data } = JSON.parse(e.data), k = path.split('/').filter(Boolean); if (patch) for (const [a, v] of Object.entries(data)) this.put([...k, ...a.split('/')], v); else this.put(k, data); };
+      es.addEventListener('put', e => on(false, e)); es.addEventListener('patch', e => on(true, e));
+      const again = () => { es.close(); if (this.es === es && !this.dead) { ONLINE.stale(); setTimeout(() => this.listen().catch(() => setTimeout(() => this.listen().catch(() => {}), 3000)), 800); } };
+      es.addEventListener('cancel', again); es.addEventListener('auth_revoked', again); es.onerror = () => { if (es.readyState === 2) again(); };
+    }
+    put(k, v) {
+      if (this.dead) return; if (!k.length) { const had = this.tree; this.tree = v; if (!v) { if (had || !this.host) this.gone(); return; } for (const u in v.m || {}) this.msg(u, v.m[u]); for (const u in v.w || {}) this.wire(u, v.w[u]); return this.onroom(); }
+      let o = this.tree || (this.tree = {}); for (const a of k.slice(0, -1)) o = o[a] && typeof o[a] === 'object' ? o[a] : (o[a] = {}); const z = k[k.length - 1]; if (v === null) delete o[z]; else o[z] = v;
+      if (k[0] === 'h' && v === null) return this.gone();
+      if (k[0] === 'm') { if (k[1]) this.msg(k[1], v); else for (const u in v || {}) this.msg(u, v[u]); }
+      else if (k[0] === 'w') { if (k[1]) this.wire(k[1], this.tree.w[k[1]] || {}); else for (const u in v || {}) this.wire(u, v[u]); }
+      else { if (k[0] === 'p' && this.host) for (const u of this.peers.keys()) if (!this.tree.p?.[u]) this.drop(u); this.onroom(); }
+    }
+    gone() { if (this.dead) return; this.close(false); this.ongone(); }
+    msg(u, s) { if (u === this.me || typeof s !== 'string' || (!this.host && u !== this.tree?.h)) return; let d; try { d = JSON.parse(s); } catch { return; } if (d && typeof d === 'object') this.onmsg(u, d); }
+    members() { return Object.entries(this.tree?.p || {}).map(([u, a]) => ({ u, n: String(a.n || '?').slice(0, 14), k: a.k | 0 })); }
+    direct(u) { return this.peers.get(u)?.dc?.readyState === 'open'; }
+    // --- collegamento diretto
+    pc(u) { const c = new RTCPeerConnection({ iceServers: ONLINE.stun === false ? [] : [{ urls: 'stun:stun.l.google.com:19302' }] }), a = { c, dc: null }; this.drop(u); this.peers.set(u, a); return a; }
+    drop(u) { const a = this.peers.get(u); if (a) { this.peers.delete(u); try { a.c.close(); } catch {} } }
+    chan(u, a, dc) { a.dc = dc; dc.onmessage = e => { if (typeof e.data === 'string' && e.data.length < 16000) this.msg(u, e.data); }; }
+    async gather(c) { if (c.iceGatheringState !== 'complete') await new Promise(r => { const t = setTimeout(r, 1800); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); }); return c.localDescription.sdp; }
+    async dial() { // ospite -> chi ha creato la stanza
+      if (!window.RTCPeerConnection || this.host || this.dead) return; const h = this.tree?.h; if (!h) return;
+      try { const a = this.pc(h); this.chan(h, a, a.c.createDataChannel('g', { ordered: false, maxRetransmits: 0 })); a.id = Math.random().toString(36).slice(2, 9); await a.c.setLocalDescription(await a.c.createOffer()); const sdp = await this.gather(a.c); await req('PUT', `${this.code}/w/${this.me}/o`, JSON.stringify({ id: a.id, sdp })); } catch { this.drop(h); }
+    }
+    async wire(u, w) {
+      try {
+        if (this.host && w.o && window.RTCPeerConnection) { const o = JSON.parse(w.o); if (this.peers.get(u)?.id === o.id || !this.tree.p?.[u]) return; const a = this.pc(u); a.id = o.id; a.c.ondatachannel = e => this.chan(u, a, e.channel); await a.c.setRemoteDescription({ type: 'offer', sdp: o.sdp }); await a.c.setLocalDescription(await a.c.createAnswer()); const sdp = await this.gather(a.c); await req('PUT', `${this.code}/w/${u}/a`, JSON.stringify({ id: o.id, sdp })); }
+        if (!this.host && u === this.me && w.a) { const r = JSON.parse(w.a), a = this.peers.get(this.tree.h); if (a && a.id === r.id && !a.set) { a.set = true; await a.c.setRemoteDescription({ type: 'answer', sdp: r.sdp }); } }
+      } catch {}
+    }
+    // --- invio: sempre l'ultimo messaggio, che contiene anche cio' che potrebbe essersi perso
+    send(d) {
+      if (this.dead) return; const s = JSON.stringify(d); let relay = false;
+      for (const u of this.host ? this.members().map(m => m.u).filter(u => u !== this.me) : [this.tree?.h]) { const a = this.peers.get(u); if (a?.dc?.readyState === 'open') { try { a.dc.send(s); } catch { relay = true; } } else relay = true; }
+      if (relay) this.relay(s);
+    }
+    get slow() { return this.host ? this.members().some(m => m.u !== this.me && !this.direct(m.u)) : !this.direct(this.tree?.h); }
+    async relay(s) {
+      this.next = s; if (this.busy) return; this.busy = true;
+      while (this.next && !this.dead) { const w = 90 - (now() - this.lastPut); if (w > 0) await new Promise(r => setTimeout(r, w)); const x = this.next; this.next = null; this.lastPut = now(); await req('PUT', `${this.code}/m/${this.me}`, x, {}).catch(() => {}); }
+      this.busy = false;
+    }
+    kick(u) { if (this.host) { this.drop(u); req('DELETE', `${this.code}/p/${u}`).catch(() => {}); } }
+    async close(tell = true) {
+      if (this.dead) return; this.dead = true; this.es?.close(); for (const u of [...this.peers.keys()]) this.drop(u);
+      if (tell) await req('DELETE', this.host ? this.code : `${this.code}/p/${this.me}`, undefined, { keepalive: true }).catch(() => {});
+    }
+  }
+  async function create(name, hat) {
+    await ONLINE.token(); for (let i = 0; i < 4; i++) {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), x => ABC[x % ABC.length]).join('');
+      try { await req('PUT', code, { h: ONLINE.uid(), at: { '.sv': 'timestamp' }, p: { [ONLINE.uid()]: { n: name, k: hat } } }); } catch (e) { if (e.status === 401 && i < 3) continue; throw e; }
+      const r = new Room(code, true); await r.listen(); return r;
+    }
+  }
+  async function join(code, name, hat) { // null = stanza inesistente
+    await ONLINE.token(); const h = await req('GET', code + '/h'); if (!h) return null; const r = new Room(code, h === ONLINE.uid());
+    await req('PUT', `${code}/p/${ONLINE.uid()}`, { n: name, k: hat }); await r.listen(); return r;
+  }
+  return { create, join, valid: c => /^[A-Z2-9]{5}$/.test(c) };
 })();
 </script><script>
 // Colonna sonora generata dal vivo. Un solo tema di quattro note, "Mor-to per te", riarrangiato in ogni mondo.
@@ -676,6 +948,7 @@ const today = () => { const d = new Date(); return Math.max(1, Math.round((Date.
 const title = id => id < 10000 ? 'giorno ' + id : 'livello ' + id;
 let night = null; const lc = document.createElement('canvas'), lg = lc.getContext('2d');
 let W = 0, HH = 0, sc = 1, dpr = 1;
+let co = null; // stanza di Legati
 let mode = 'home', group = false, L, C = [], p, q = null, name = '', who = [], hold = false, acc = 0, last = 0, wait = 0, combo = 0, used = new Set(), parade = 0, best = 0, bmem = { hold: 0 };
 let cam = { x: 0, y: 0 }, shake = 0, parts = [], pops = [], squash = 0, body = null, clock = 0;
 
@@ -702,6 +975,7 @@ let km = 0, big = null; // big: scritta grande al centro (mondo o chilometro)
 function alone() { group = false; lone = true; L = ENG.endless(ENG.ROAD); deco = scenery(L); acts = -1; C = []; who = []; best1 = store.get('solo2') || 0; km = 0; life(store.get('chi') || pick(NAMES)); }
 function solo(id) { group = false; lone = false; const r = store.get('run2'); const ok = r && r.id === id && Array.isArray(r.C) && Array.isArray(r.who) && r.C.length === r.who.length; load(id, ok ? r.C : [], ok ? r.who : []); life(freshName()); }
 function home() {
+  if (co) coLeave();
   mode = 'home'; group = lone = false; hidePanels(); $('home').hidden = false; $('hud').hidden = true; if (mus) { mus.rise(); mus.volume(snd ? 0 : 1); }
   load(today()); p = ENG.spawn(); q = { ...p }; name = 'Ugo'; look = anyLook(); badge(); bmem = { hold: 0 }; body = null; cam.x = p.x; demo = 0; hAct = 0;
   const b = store.get('best2.' + today()); $('rec').textContent = 'Giorno ' + today() + (b ? '. Il tuo record: ' + pl(b) + ', minimo ' + L.toll : '. Minimo possibile: ' + pl(L.toll)) + (store.get('solo2') ? '. Solitario: ' + store.get('solo2') + ' m' : '') + (store.get('chi') ? '. Giochi come ' + store.get('chi') : '');
@@ -875,16 +1149,16 @@ $('aT').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; clo
 $('aNo').onclick = home;
 $('tOk').onclick = () => { if (back) show(back); else { hidePanels(); $('dead').hidden = false; } };
 $('menu').onclick = goBack;
-$('mGo').onclick = () => { if (mus) mus.volume(snd ? 0 : 1); hidePanels(); mode = 'play'; acc = 0; if (paused === 'dead') { mode = 'dead'; $('dead').hidden = false; } };
+$('mGo').onclick = () => { if (co) return coResume(); if (mus) mus.volume(snd ? 0 : 1); hidePanels(); mode = 'play'; acc = 0; if (paused === 'dead') { mode = 'dead'; $('dead').hidden = false; } };
 $('mBk').onclick = () => $('mGo').click();
 $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id); life(group ? n : freshName()); };
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pRoom: 'rNo' };
 function goBack() {
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
-  if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
+  if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
 for (const i of ['pMenu', 'pArm', 'pTop', 'pApp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
@@ -895,28 +1169,32 @@ if (window.top === window.self) try {
 } catch {}
 let paused = '';
 function pause() { if (mode !== 'play') return; paused = mode; mode = 'menu'; if (mus) mus.volume(snd ? 0 : .25); $('mInfo').textContent = lone ? 'Solitario: ' + metres() + ' metri, record ' + best1 + '. Se esci adesso, contano lo stesso.' : 'Morto per te, ' + title(L.id) + '. ' + (C.length === 1 ? '1 morto' : C.length + ' morti') + ' finora, minimo possibile ' + L.toll + '.' + (group ? '' : L.id < 10000 ? ' Se esci, i caduti restano dove sono.' : ' Se esci, la prossima volta ne trovi uno nuovo.'); show('pMenu'); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') pause(); if (ac) ac.suspend().catch(() => {}); } else if (ac) audio(); });
+document.addEventListener('visibilitychange', () => { if (co) coVisible(); if (document.hidden) { if (mode === 'play') pause(); if (ac) ac.suspend().catch(() => {}); } else if (ac) audio(); });
 
-function press() { audio(); if (mode === 'dead' && wait <= 0 && !group) { if (lone) return alone(); life(freshName()); return; } if (mode === 'play') hold = tap = true; if (mode === 'parade' && parade > 40) parade = 1e9; }
+function press() { audio(); if (mode === 'duo') return coPress(1); if (mode === 'dead' && wait <= 0 && !group) { if (lone) return alone(); life(freshName()); return; } if (mode === 'play') hold = tap = true; if (mode === 'parade' && parade > 40) parade = 1e9; }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-addEventListener('pointerup', () => hold = false); addEventListener('pointercancel', () => hold = false); addEventListener('blur', () => hold = false);
+const release = () => { hold = false; if (mode === 'duo') coPress(0); };
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, release);
 // iOS: niente lente, selezione o zoom tenendo premuto; l'audio si sblocca solo al rilascio del dito.
 cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 addEventListener('touchend', audio); addEventListener('click', audio); document.addEventListener('gesturestart', e => e.preventDefault());
 cv.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') { if (e.key === 'Enter' && e.target.id === 'nome') $('jGo').click(); if (e.key === 'Enter' && e.target.id === 'next') $('sGo').click(); if (e.key === 'Enter' && e.target.id === 'chi') $('cGo').click(); return; }
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') { if (e.key === 'Enter' && e.target.id === 'nome') $('jGo').click(); if (e.key === 'Enter' && e.target.id === 'next') $('sGo').click(); if (e.key === 'Enter' && e.target.id === 'chi') $('cGo').click(); if (e.key === 'Enter' && e.target.id === 'dCode') $('dJoin').click(); return; }
   if (e.key === 'Escape') return goBack();
-  if (![' ', 'ArrowUp', 'w', 'W'].includes(e.key) || !['play', 'dead', 'parade'].includes(mode)) return;
+  if (![' ', 'ArrowUp', 'w', 'W'].includes(e.key) || !['play', 'dead', 'parade', 'duo'].includes(mode)) return;
   e.preventDefault(); if (!e.repeat) press();
 });
-addEventListener('keyup', e => { if ([' ', 'ArrowUp', 'w', 'W'].includes(e.key)) hold = false; });
+addEventListener('keyup', e => { if ([' ', 'ArrowUp', 'w', 'W'].includes(e.key)) release(); });
 
 // ---------- Passo ----------
-function tick() {
+function fxTick() {
   clock++; if (shake > .3) shake *= .86; else shake = 0; squash *= .82;
   for (const a of parts) { a.x += a.vx; a.y += a.vy; a.vy += a.g ?? .3; a.t--; } parts = parts.filter(a => a.t > 0);
   for (const a of pops) { a.y -= .7; a.t--; } pops = pops.filter(a => a.t > 0);
+}
+function tick() {
+  fxTick();
   if (body) body.t = Math.min(1, body.t + 1 / 22);
   if (mode === 'play' || mode === 'home') {
     if (mode === 'home' && calm) return;
@@ -972,6 +1250,20 @@ function hills(k, base, amp, col, seed) {
 function sawShape(r, a) { g.save(); g.rotate(a); const n = Math.round(r / 3.2) + 5; g.beginPath(); for (let i = 0; i < n; i++) { const t = i / n * 6.283; g.lineTo(Math.cos(t) * (r + 6), Math.sin(t) * (r + 6)); g.lineTo(Math.cos(t + .26 * 12 / n) * (r - 3), Math.sin(t + .26 * 12 / n) * (r - 3)); } g.closePath(); g.fillStyle = '#fff6ee'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2d1033'; g.stroke(); g.fillStyle = '#d92d3a'; g.beginPath(); g.arc(0, 0, r * .42, 0, 7); g.fill(); g.stroke(); g.restore(); }
 
 const jam = i => ENG.blocked(C, i) || (lone && body && body.c.h === i); // in solitario conta solo per il disegno
+function backdrop(P, zk, ground) {
+  g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+  const sg = g.createLinearGradient(0, 0, 0, ground); sg.addColorStop(0, P.sky[0]); sg.addColorStop(1, P.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, W, HH);
+  g.fillStyle = P.sun; g.beginPath(); g.arc(W * .76, ground - 120, Math.min(120, W * .2), 0, 7); g.fill();
+  if (zk === 'luna' || zk === 'inferno' || zk === 'circo') for (let i = 0; i < 26; i++) { // stelle, scintille, coriandoli
+    const u = (i * 137.5 + (zk === 'luna' ? -cam.x * .04 : Math.sin(clock * .02 + i) * 14 - cam.x * .3)) % W, v = zk === 'luna' ? (i * 61) % ground : zk === 'inferno' ? ground - (i * 47 + clock * 1.4) % ground : (i * 47 + clock * .8) % ground;
+    g.fillStyle = zk === 'luna' ? '#fff' : zk === 'inferno' ? '#ffd24a' : ['#d92d3a', '#ffe03d', '#12b5b0'][i % 3]; const z = 1.5 + i % 3; g.fillRect(u < 0 ? u + W : u, v, zk === 'circo' ? z * 2 : z, z);
+  }
+  hills(.12, ground - 50, 34, P.far, 2); hills(.3, ground - 14, 26, P.mid, 7);
+}
+function signBox(s) {
+    g.font = '700 15px Figtree,sans-serif'; const ls = []; let l = ''; for (const w of s.s.split(' ')) { if ((l + w).length > 26) { ls.push(l.trim()); l = ''; } l += w + ' '; } ls.push(l.trim());
+    const h = ls.length * 19 + 16; g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -60, 6, 60); g.fillStyle = '#fff6ee'; g.beginPath(); g.roundRect(s.x - 112, -118 - h, 224, h, 10); g.fill(); g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -118, 6, 60); ls.forEach((t, i) => g.fillText(t, s.x, -118 - h + 24 + i * 19));
+}
 function draw(al) {
   const px = q.x + (p.x - q.x) * al, py = q.y + (p.y - q.y) * al;
   let fx = px; if (mode === 'parade' || mode === 'win') { const t = Math.min(1, Math.max(0, (parade - 30) / 220)), e = t * t * (3 - 2 * t); fx = L.len * (1 - e); }
@@ -980,15 +1272,7 @@ function draw(al) {
   const ty = mode === 'parade' || mode === 'win' ? 0 : Math.min(0, py + 90) * .7; cam.y += (Math.max(ty, -HH * .5) - cam.y) * .08;
   const P = blend(L, cam.x + W * .2); if (night !== !!P.night) { night = !!P.night; document.body.classList.toggle('night', night); }
   const ox = W * .27 - cam.x, oy = ground - cam.y;
-  g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
-  const sg = g.createLinearGradient(0, 0, 0, ground); sg.addColorStop(0, P.sky[0]); sg.addColorStop(1, P.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, W, HH);
-  g.fillStyle = P.sun; g.beginPath(); g.arc(W * .76, ground - 120, Math.min(120, W * .2), 0, 7); g.fill();
-  const zk = L.acts[ENG.actAt(L, cam.x)].k;
-  if (zk === 'luna' || zk === 'inferno' || zk === 'circo') for (let i = 0; i < 26; i++) { // stelle, scintille, coriandoli
-    const u = (i * 137.5 + (zk === 'luna' ? -cam.x * .04 : Math.sin(clock * .02 + i) * 14 - cam.x * .3)) % W, v = zk === 'luna' ? (i * 61) % ground : zk === 'inferno' ? ground - (i * 47 + clock * 1.4) % ground : (i * 47 + clock * .8) % ground;
-    g.fillStyle = zk === 'luna' ? '#fff' : zk === 'inferno' ? '#ffd24a' : ['#d92d3a', '#ffe03d', '#12b5b0'][i % 3]; const z = 1.5 + i % 3; g.fillRect(u < 0 ? u + W : u, v, zk === 'circo' ? z * 2 : z, z);
-  }
-  hills(.12, ground - 50, 34, P.far, 2); hills(.3, ground - 14, 26, P.mid, 7);
+  const zk = L.acts[ENG.actAt(L, cam.x)].k; backdrop(P, zk, ground);
   g.save(); g.translate(ox + (Math.random() - .5) * shake, oy + (Math.random() - .5) * shake);
   const x0 = cam.x - W * .3 - 60, x1 = cam.x + W * .8 + 60, vis = (a, b) => b > x0 && a < x1;
   for (const d of deco) if (vis(d.x - 60, d.x + 60)) prop(g, d, P.mid, clock);
@@ -1024,8 +1308,7 @@ function draw(al) {
   }
   g.textAlign = 'center';
   if (!mode.startsWith('home')) for (const s of L.signs) if (vis(s.x - 180, s.x + 180)) { // cartelli
-    g.font = '700 15px Figtree,sans-serif'; const ls = []; let l = ''; for (const w of s.s.split(' ')) { if ((l + w).length > 26) { ls.push(l.trim()); l = ''; } l += w + ' '; } ls.push(l.trim());
-    const h = ls.length * 19 + 16; g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -60, 6, 60); g.fillStyle = '#fff6ee'; g.beginPath(); g.roundRect(s.x - 112, -118 - h, 224, h, 10); g.fill(); g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -118, 6, 60); ls.forEach((t, i) => g.fillText(t, s.x, -118 - h + 24 + i * 19)); }
+signBox(s); }
   // traguardo
   if (vis(L.len - 60, L.len + 120)) { g.fillStyle = '#fff6ee'; g.fillRect(L.len, -150, 8, 150); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff6ee' : '#2d1033'; g.fillRect(L.len + 8 + a * 13, -150 + b * 13 + Math.sin(clock * .1 + a) * 3, 13, 13); } }
   // caduti
@@ -1057,9 +1340,156 @@ function draw(al) {
 }
 function frame(t) {
   const dt = Math.min(100, t - last || 0); last = t;
+  if (co) { coFrame(dt); if (co && co.roll) { drawDuo(); return requestAnimationFrame(frame); } }
   if (mode !== 'menu') { acc += dt * .06 * rate(); while (acc >= 1) { acc--; tick(); } }
   draw(mode === 'play' || mode === 'home' ? acc : 1); requestAnimationFrame(frame);
 }
+// ---------- Legati: in cordata, ognuno dal suo telefono ----------
+const COL = ['#ffe03d', '#6db4ff', '#ff8fc4', '#9be24a'], LATE = 75, FAR = 25000;
+const cad = n => n === 1 ? '1 caduta' : n + ' cadute', duoBest = () => store.get('duo') || {}, duoOpen = () => { let i = 0; while (duoBest()[i] !== undefined) i++; return Math.min(i, DUO.count - 1); };
+$('bDuo').hidden = !ONLINE.rt;
+function coOpen(code = '') {
+  audio(); if (!store.get('chi')) return askName(() => store.get('chi') ? coOpen(code) : home(), 'Per giocare insieme serve un nome.');
+  mode = 'menu'; err('dErr', ''); $('dCode').value = code; $('dNew').disabled = $('dJoin').disabled = false; show('pDuo'); if (code) $('dJoin').click();
+}
+async function coEnter(f) {
+  $('dNew').disabled = $('dJoin').disabled = true; err('dErr', ''); let r; const off = m => { err('dErr', m); $('dNew').disabled = $('dJoin').disabled = false; };
+  try { r = await f(store.get('chi'), owns('h', me.h) ? me.h : 0); } catch { return off('Non riesco a collegarmi. Controlla la rete e riprova.'); }
+  if (!r) return off('Questa stanza non esiste più. Controlla il codice o creane una nuova.'); if ($('pDuo').hidden) return r.close();
+  co = { room: r, host: r.host, me: r.me, ph: 'lobby', run: 0, lv: duoOpen(), line: [], seen: {}, away: {}, echo: {}, rtt: [], off: 0, cur: 0, roll: null, slot: -1, vis: [], prev: null, done: new Map(), sent: 0, dialed: -1e9, hush: 0, msg: '', res: null };
+  r.onroom = coRoom; r.onmsg = coMsg; r.ongone = () => { if (!co || co.room !== r) return; co = null; coBye('Chi aveva creato la stanza è uscito.'); }; coRoom();
+}
+function coBye(m) { if (co) coLeave(); home(); mode = 'menu'; $('dCode').value = ''; $('dNew').disabled = $('dJoin').disabled = false; show('pDuo'); err('dErr', m); }
+function coLeave() { const r = co.room; co = null; r.close(); if (mus) { mus.level = 2; mus.world(L.acts[0].k); } }
+const coHere = u => u === co.me || performance.now() - (co.seen[u] || -1e9) < 7000;
+function coRoom() { // pannello della stanza
+  if (!co || co.ph === 'play') return; const m = co.room.members(), win = co.res, h = co.room.tree?.h, boss = m.find(x => x.u === h); mode = 'menu'; if ($('pRoom').hidden) show('pRoom');
+  const in4 = m.filter(x => coHere(x.u)).slice(0, 4), ok = in4.length > 1;
+  const sig = JSON.stringify([m, in4.length, co.lv, h, win && win.falls, co.ph]); if (sig === co.sig && !$('pRoom').hidden) return; co.sig = sig; // non ridisegnare i pulsanti sotto il dito
+  $('rT').textContent = win ? (win.falls ? 'Passati!' : 'Perfetti!') : 'Stanza';
+  const best = win && win.save.some(Boolean) ? win.save.indexOf(Math.max(...win.save)) : -1;
+  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
+  $('rP').hidden = !$('rP').textContent; $('rC').textContent = co.room.code; $('rC').hidden = !!win; $('rShare').textContent = win ? 'Vantatevi in chat' : 'Invita gli amici';
+  $('rL').replaceChildren(...m.map((x, i) => { const l = document.createElement('li'), d = document.createElement('i'), s = document.createElement('small'); d.style.background = COL[i] || '#ccc'; s.textContent = !coHere(x.u) ? 'si sta collegando' : x.u === co.me ? 'tu' : x.u === h ? 'ospita' : ''; l.append(d, x.n, s); return l; }));
+  const top = duoOpen(); $('rV').replaceChildren(...DUO.LEVELS.map((v, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = v.n; b.setAttribute('aria-label', 'Livello ' + (i + 1) + ', ' + v.n); b.setAttribute('aria-pressed', i === co.lv); b.disabled = !co.host || i > top; b.onclick = () => { co.lv = i; coSend(); coRoom(); }; return b; }));
+  $('rV').hidden = $('rGo').hidden = !co.host; $('rGo').disabled = !ok; $('rN').textContent = 'Livello ' + (co.lv + 1) + ': ' + DUO.LEVELS[co.lv].n + '. ' + (co.host ? duoBest()[co.lv] !== undefined ? 'Il vostro record: ' + cad(duoBest()[co.lv]) + '.' : '' : 'Fa partire ' + (boss ? boss.n : 'chi ospita') + '.');
+}
+$('bDuo').onclick = () => coOpen(); $('dNo').onclick = home; $('rNo').onclick = home;
+$('dNew').onclick = () => coEnter((n, h) => NET.create(n, h));
+$('dJoin').onclick = () => { const c = $('dCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!NET.valid(c)) return err('dErr', 'Il codice ha 5 caratteri. Controllalo.'); coEnter((n, h) => NET.join(c, n, h)); };
+$('rShare').onclick = async e => {
+  const b = e.currentTarget, u = location.origin + location.pathname, w = co.res, text = w ? 'Legati in ' + w.line.length + ', «' + DUO.LEVELS[w.lv].n + '» con ' + cad(w.falls) + ' 🪢💀 Fate di meglio?' : 'Vieni in cordata con me su Morto per te. Se cado mi tieni? 🪢', link = w ? u : u + '?stanza=' + co.room.code;
+  if (navigator.share && /Android|iPhone|iPad|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints) try { return await navigator.share({ text, url: link }); } catch (x) { if (x.name === 'AbortError') return; }
+  copy(b, text + '\n' + link);
+};
+function coLink() { const c = new URLSearchParams(location.search).get('stanza'); if (c === null) return false; try { history.replaceState(history.state, '', location.pathname); } catch {} if (!ONLINE.rt || !NET.valid(c.toUpperCase())) return false; coOpen(c.toUpperCase()); return true; }
+$('rGo').onclick = () => { const line = co.room.members().filter(x => coHere(x.u)).slice(0, 4).map(x => [x.u, x.n, x.k]); if (line.length < 2) return; coStart(co.run + 1, co.lv, line); coSend(); };
+function coStart(run, lv, line) {
+  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1 }); co.done.clear(); parts = []; pops = []; shake = 0;
+  if (co.slot < 0) { co.ph = 'watch'; return coRoom(); }
+  co.roll = new DUO.Roll(l, co.host); co.deco = scenery({ segs: l.segs.map(s => ({ ...s, s: 0 })), acts: [{ x: 0, k: l.k }] }); const n = performance.now(); for (const a of line) co.seen[a[0]] = Math.max(co.seen[a[0]] || 0, n - 1000); co.away = {};
+  hidePanels(); mode = 'duo'; $('home').hidden = true; $('hud').hidden = false; $('marks').replaceChildren(); $('n').textContent = cad(0); audio(); if (mus) { mus.world(l.k); mus.level = 2; mus.volume(snd ? 0 : 1); mus.rise(); }
+}
+function coEnd(res) { // fine del livello, o ritorno alla stanza
+  co.roll = null; co.ph = 'lobby'; co.res = res; $('hud').hidden = true;
+  if (res) { const b = duoBest(); if (b[res.lv] === undefined) earn(20); if (b[res.lv] === undefined || res.falls < b[res.lv]) { b[res.lv] = res.falls; store.set('duo', b); } earn(10); saveMe(); if (co.host) co.lv = Math.min(res.lv + 1, DUO.count - 1); if (mus) [0, 1, 2, 3, 4, 5].forEach(i => tone(mus.chord(i), .3, 'triangle', .1, undefined, i * .08)); }
+  mode = 'menu'; show('pRoom'); coRoom();
+}
+function coSend() {
+  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
+  if (co.host) { d.ph = co.ph; d.lv = co.lv; if (co.res) d.w = co.res; if (R) { d.line = co.line; d.t = co.cur; d.pz = co.msg; d.in = co.line.map((_, i) => R.recent(i)); const T = R.t - LATE; if (T > 0) d.s = [T, R.snap(T)]; } }
+  else if (R) d.in = R.recent(co.slot);
+  co.room.send(d);
+}
+function coMsg(u, d) {
+  if (!co) return; const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
+  if (Array.isArray(e)) { lag = Math.max(0, n - e[0] - e[1]) / 2; } if (first && co.ph !== 'play') coRoom();
+  const R = co.roll;
+  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
+  if (d.ph === 'play' && Array.isArray(d.line) && d.line.length > 1 && d.line.length < 5 && DUO.LEVELS[d.lv]) {
+    if (d.r !== co.run || co.ph === 'lobby') coStart(d.r, d.lv, d.line); if (!co.roll) return; const Q = co.roll;
+    if (Array.isArray(d.in)) d.in.forEach((a, i) => { if (i !== co.slot && Q.inp[i] && Array.isArray(a)) Q.add(i, a); });
+    if (d.s && d.s[1] && d.s[1].P && d.s[1].P.length === co.line.length) { const old = Q.s.P.map(p => [p.x, p.y]), t = Q.t; if (Q.adopt(d.s[0], d.s[1]) && Q.t === t) coFix(old); }
+    // l'orologio di chi ospita: conta il messaggio che ha viaggiato meglio
+    if (d.pz !== co.pz) co.rtt = []; co.pz = d.pz; co.rtt.push([lag, d.t + lag / 16.667 - (d.pz ? 0 : n / 16.667)]); if (co.rtt.length > 12) co.rtt.shift(); co.off = co.rtt.reduce((a, b) => b[0] < a[0] ? b : a)[1]; co.msg = d.pz || '';
+  } else if (d.ph === 'lobby') { co.lv = d.lv | 0; if (co.lv >= DUO.count) co.lv = 0; if (co.ph !== 'lobby') coEnd(d.w || null); else if (co.shown !== co.lv) { co.shown = co.lv; coRoom(); } }
+}
+function coFix(old) { const R = co.roll, ev = R.fix(); R.s.P.forEach((p, i) => { const v = co.vis[i]; v.x += old[i][0] - p.x; v.y += old[i][1] - p.y; if (Math.abs(v.x) + Math.abs(v.y) > 260) v.x = v.y = 0; }); for (const e of ev || []) if (e[0] > R.t - 40) coEvent(e[0], e.slice(1)); }
+function coPress(v) {
+  const R = co && co.roll; if (!R || co.slot < 0 || !v && co.press < 0) return; const t = Math.max(R.t + 1, co.press + 1); if (v) co.press = t; else co.press = -1;
+  R.add(co.slot, [[t, v]]); coSend();
+}
+const coPause = () => { mode = 'menu'; coPress(0); $('mInfo').textContent = 'Il gioco è fermo per tutta la cordata.'; $('mRe').hidden = true; show('pMenu'); if (mus) mus.volume(snd ? 0 : .25); coSend(); };
+const coResume = () => { $('mRe').hidden = false; hidePanels(); mode = 'duo'; if (mus) mus.volume(snd ? 0 : 1); coSend(); };
+function coVisible() { const n = performance.now(); if (!document.hidden) for (const u in co.seen) co.seen[u] = n; coPress(0); coSend(); }
+function coFrame(dt) {
+  const n = performance.now(), R = co.roll, room = co.room, h = room.tree?.h;
+  if (!co.host && h && !room.direct(h) && n - co.dialed > 20000 && (co.dials = co.dials || 0) < 6) { co.dialed = n; co.dials++; room.dial(); }
+  if (co.hush && n - co.sent > 25 || n - co.sent > (R ? room.slow ? 400 : 66 : room.slow ? 2500 : 1000)) { co.hush = 0; coSend(); if (!R && n - (co.drawn || 0) > 2000) { co.drawn = n; coRoom(); } }
+  if (!R) return; co.fx = (co.fx || 0) + dt * .06; while (co.fx >= 1) { co.fx--; fxTick(); }
+  if (co.host) {
+    const stay = co.line.filter(a => room.tree?.p?.[a[0]]); if (stay.length < co.line.length) { coEnd(null); coSend(); $('rP').hidden = false; $('rP').textContent = 'Qualcuno ha lasciato la corda. Si ricomincia dalla stanza.'; return; }
+    const w = co.line.find(a => a[0] !== co.me && n - co.seen[a[0]] > 2500), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
+    if (w && n - co.seen[w[0]] > FAR) return room.kick(w[0]); if (!co.msg) co.cur += dt * .06;
+  } else {
+    const q = n - co.seen[h]; if (q > FAR) return coBye('Il collegamento si è perso.'); if (q > 2500) co.msg = 'Aspettiamo ' + (co.line.find(a => a[0] === h) || ['', 'la rete'])[1];
+    const to = co.off + (co.pz ? 0 : n / 16.667), gap = to - co.cur; if (co.rtt.length && q < 2500) { if (Math.abs(gap) > 40) co.cur = to; else co.cur += co.pz ? gap * .1 : dt * .06 * (1 + Math.max(-.2, Math.min(.2, gap * .06))); }
+  }
+  const s0 = Math.ceil(-co.cur / 55); if (co.cur < 0 && s0 !== co.said && s0 < 4) { co.said = s0; tone(440, .12, 'triangle', .1); }
+  const was = R.s.P.map(p => [p.x, p.y]); if (R.dirty <= R.t) coFix(was);
+  const to = Math.floor(co.cur); let k = 0; while (R.t < to && k++ < 240) { co.prev = R.s.P.map(p => [p.x, p.y]); for (const e of R.next()) coEvent(R.t, e); }
+  for (const v of co.vis) { v.x *= .84; v.y *= .84; }
+  if (co.host) { const f = R.snap(R.t - LATE); if (f && f.won) { const res = { lv: co.lv, falls: f.falls, save: f.save, line: co.line.map(a => ['', a[1]]) }; coEnd(res); coSend(); } }
+}
+function coEvent(t, [k, i, a]) {
+  const key = k + (k === 'bell' ? i + '.' + a : i ?? ''), o = co.done.get(key); if (o !== undefined && Math.abs(t - o) < 25) return; co.done.set(key, t); const P = co.roll.s.P, p = P[i], mine = i === co.slot, ch = j => mus ? mus.chord(j) : 440, n = co.line[i] && co.line[i][1];
+  if (k === 'jump') { if (mine) sfx('jump', co.roll.L.k); else tone(ch(i + 2) , .12, 'triangle', .035); }
+  if (k === 'land' && mine && a > 5) sfx('land', a);
+  if (k === 'haul' && a) { tone(180, .25, 'sawtooth', .05, 420); const j = p.haul; if (j >= 0) pops.push({ x: P[j].x, y: P[j].y - 46, s: (co.line[j] || [])[1] + ' ti tiene!', t: 60 }); }
+  if (k === 'bell') { tone(ch(i + 3) * 2, .5, 'sine', .14); burst(p.x, p.y - 40, COL[i], 8, 4); }
+  if (k === 'open') [0, 2, 4].forEach((s, j) => tone(ch(s + 1), .25, 'triangle', .1, undefined, j * .07));
+  if (k === 'pad') { burst(p.x, p.y, '#ffe03d', 8, 4); tone(240, .3, 'sine', .14, 900); }
+  if (k === 'ball') tone(70, .5, 'sawtooth', .1, 50);
+  if (k === 'cp') { tone(ch(4), .2, 'triangle', .08); }
+  if (k === 'dead') { shake = calm ? 0 : 12; burst(p.x, Math.min(p.y, p.ly + 60) - 14, COL[i], 22, 7); tone(220, .4, 'sawtooth', .1, 60); if (navigator.vibrate) try { navigator.vibrate(40); } catch {} }
+  if (k === 'win') P.forEach((z, j) => burst(z.x, z.y - 30, COL[j], 22, 9));
+}
+// ogni colore ha anche una forma, per chi li distingue poco
+function mark(i, x, y, r) { g.beginPath(); if (i === 0) g.arc(x, y, r, 0, 7); else if (i === 1) { g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 1.1, y + r * .85); g.lineTo(x - r * 1.1, y + r * .85); g.closePath(); } else if (i === 2) g.rect(x - r * .88, y - r * .88, r * 1.76, r * 1.76); else { for (let k = 0; k < 10; k++) { const a = k * .6283 - 1.5708, q = k % 2 ? r * .55 : r * 1.25; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); } }
+function big2(t, d, y, c = '#ffe03d') { g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#2d1033'; g.lineWidth = 8; g.font = '400 32px "Bowlby One",Impact,sans-serif'; g.strokeText(t, W / 2, y, W - 24); g.fillStyle = c; g.fillText(t, W / 2, y, W - 24); if (d) { g.font = '800 18px Figtree,sans-serif'; g.lineWidth = 5; g.strokeText(d, W / 2, y + 28, W - 24); g.fillStyle = '#fff6ee'; g.fillText(d, W / 2, y + 28, W - 24); } }
+const DIED = { fosso: 'Un volo nel vuoto', spine: 'Contro le spine', soffitto: 'Un salto troppo alto', sega: 'Contro la sega', masso: 'Contro il masso' };
+function drawDuo() {
+  const R = co.roll, l = R.L, s = R.s, al = Math.max(0, Math.min(1, co.cur - R.t)), N = l.N, pos = s.P.map((p, i) => { const q = co.prev && Math.abs(co.prev[i][0] - p.x) < 40 ? co.prev[i] : [p.x, p.y]; return { x: q[0] + (p.x - q[0]) * al + co.vis[i].x, y: q[1] + (p.y - q[1]) * al + co.vis[i].y }; });
+  const xs = pos.map(p => p.x), mid = (Math.max(...xs) + Math.min(...xs)) / 2, portrait = HH > W * 1.1, ground = HH * (portrait ? .62 : .74), my = pos[co.slot]; let tx = mid + 40; tx = Math.max(my.x - W * .36, Math.min(my.x + W * .36, tx)); if (Math.abs(tx - cam.x) > 700) { cam.x = tx; cam.y = my.y; } cam.x += (tx - cam.x) * .16;
+  const ly = Math.max(...pos.map((p, i) => Math.min(p.y, s.P[i].ly))); cam.y += (ly - cam.y) * .1; const P = blend({ acts: [{ x: 0, k: l.k }] }, cam.x); if (night !== !!P.night) { night = !!P.night; document.body.classList.toggle('night', night); }
+  const ox = W * .5 - cam.x, oy = ground - cam.y; backdrop(P, l.k, ground);
+  g.save(); g.translate(ox + (Math.random() - .5) * shake, oy + (Math.random() - .5) * shake); const x0 = cam.x - W * .5 - 60, x1 = cam.x + W * .5 + 60, vis = (a, b) => b > x0 && a < x1;
+  for (const d of co.deco) if (vis(d.x - 60, d.x + 60)) prop(g, d, P.mid, clock);
+  const now = s.t + al;
+  for (const z of l.saws) { const o = DUO.sawAt(z, now); if (!vis(o.x - 60, o.x + 60)) continue; if (z.ay) { g.strokeStyle = P.deep; g.lineWidth = 6; g.beginPath(); g.moveTo(z.x, z.y - z.ay - 700); g.lineTo(z.x, o.y); g.stroke(); } g.save(); g.translate(o.x, o.y); sawShape(z.r, clock * .16); g.restore(); }
+  for (const a of l.segs) if (vis(a.a, a.b)) { const e = a.a <= 0 ? x0 : a.a; g.fillStyle = P.gr; g.fillRect(e, a.y, a.b - e + .5, 1600); g.fillStyle = P.lip; g.fillRect(e, a.y, a.b - e + .5, 9); g.save(); g.beginPath(); g.rect(e, a.y + 20, a.b - e, 1500); g.clip(); g.fillStyle = P.deep; for (let k = Math.floor(Math.max(x0, e) / 150) - 1; k * 150 < Math.min(x1, a.b); k++) { const u = ((k * 7919) % 13 + 13) % 13; g.beginPath(); g.ellipse(k * 150 + u * 8, a.y + 92 + u * 13, 26 + u * 2, 12 + u, 0, 0, 7); g.fill(); } g.restore(); }
+  g.fillStyle = '#fff6ee'; for (const z of l.spikes) if (vis(z.a, z.b)) { const n = Math.round((z.b - z.a) / 13), w = (z.b - z.a) / n; g.beginPath(); for (let k = 0; k < n; k++) { g.moveTo(z.a + k * w + 1, z.y); g.lineTo(z.a + (k + .5) * w, z.y - 17); g.lineTo(z.a + (k + 1) * w - 1, z.y); } g.fill(); }
+  for (const z of l.ceils) if (vis(z.a, z.b)) { g.fillStyle = P.gr; g.fillRect(z.a, z.y - 900, z.b - z.a, 900); g.fillStyle = '#fff6ee'; g.beginPath(); for (let x = z.a; x < z.b - 6; x += 13) { g.moveTo(x, z.y); g.lineTo(x + 6.5, z.y + 15); g.lineTo(x + 13, z.y); } g.fill(); }
+  g.strokeStyle = '#2d1033'; g.lineWidth = 2.5;
+  for (const z of l.bridges) if (vis(z.a, z.b)) { g.fillStyle = COL[z.on[0]]; g.beginPath(); g.roundRect(z.a, z.y, z.b - z.a, 14, 5); g.fill(); if (z.on[1] !== undefined) { g.fillStyle = COL[z.on[1]]; for (let x = z.a + 40; x < z.b - 20; x += 80) g.fillRect(x, z.y + 1, 40, 12); } g.beginPath(); g.roundRect(z.a, z.y, z.b - z.a, 14, 5); g.stroke(); for (let x = z.a + 20, k = 0; x < z.b; x += 40, k++) { g.fillStyle = '#2d1033'; mark(z.on[k % 2 && z.on.length > 1 ? 1 : 0], x, z.y + 7, 4); g.fill(); } }
+  for (const z of l.pads) if (vis(z.a, z.b)) { g.fillStyle = '#2d1033'; g.fillRect(z.a + 4, z.y - 7, 5, 9); g.fillRect(z.b - 9, z.y - 7, 5, 9); g.fillStyle = '#12b5b0'; g.beginPath(); g.roundRect(z.a, z.y - 10, z.b - z.a, 9, 4); g.fill(); g.stroke(); }
+  l.gates.forEach((z, k) => { if (!vis(z.x - 260, z.x + 40)) return; const o = s.open[k], b = co.gate || (co.gate = {}); const u = b[l.n + N + k] = (b[l.n + N + k] || 0) + ((o ? 1 : 0) - (b[l.n + N + k] || 0)) * .12; g.fillStyle = '#7a2c66'; g.fillRect(z.x, z.y - 900 - u * 190, 16, 900); g.fillStyle = o ? '#a7e34b' : '#ffe03d'; g.fillRect(z.x, z.y - 26 - u * 190, 16, 8); g.fillRect(z.x, z.y - 60 - u * 190, 16, 8);
+    z.bells.forEach((q, j) => { const on = o || (z.together ? s.t - s.rung[k][j] < 28 : s.rung[k][j] > 0), w = Math.max(0, 1 - (s.t - s.rung[k][j]) / 40) * Math.sin(clock * .7) * .5; g.fillStyle = '#2d1033'; g.fillRect(q.x - 1.5, q.y - 700, 3, 690); g.save(); g.translate(q.x, q.y - 10); g.rotate(w); g.fillStyle = on ? '#fff6ee' : COL[q.c]; g.strokeStyle = '#2d1033'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-14, 20); g.quadraticCurveTo(-10, 14, -10, 4); g.arc(0, 2, 10, Math.PI, 0); g.quadraticCurveTo(10, 14, 14, 20); g.closePath(); g.fill(); g.stroke(); g.fillStyle = on ? COL[q.c] : '#2d1033'; mark(q.c, 0, 7, 5); g.fill(); g.restore(); }); });
+  l.balls.forEach((z, k) => { if (s.balls[k] == null) return; const x = s.balls[k] - 2.2 * al; if (!vis(x - 40, x + 40)) return; g.save(); g.translate(x, z.y); if (l.k === 'circo') ball(g, z.r, x / z.r); else rock(g, z.r, x / z.r, l.k === 'inferno' ? '#d9483b' : '#5f8f86'); g.restore(); });
+  g.textAlign = 'center'; for (const z of l.signs) if (vis(z.x - 180, z.x + 180)) { g.save(); g.translate(0, z.y); signBox({ x: z.x, s: z.s }); g.restore(); }
+  if (vis(l.len - 60, l.len + 120)) { const y = l.segs[l.segs.length - 1].y; g.fillStyle = '#fff6ee'; g.fillRect(l.len, y - 150, 8, 150); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff6ee' : '#2d1033'; g.fillRect(l.len + 8 + a * 13, y - 150 + b * 13 + Math.sin(clock * .1 + a) * 3, 13, 13); } }
+  // corda: molle quando sono vicini, tesa quando tira
+  for (let i = 0; i + 1 < N; i++) { const a = pos[i], b = pos[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y), pull = s.P[i].haul === i + 1 || s.P[i + 1].haul === i, sag = pull ? 0 : Math.max(0, l.R - d) * .32; for (const [w, c] of [[7, '#2d1033'], [3.5, pull ? '#ff5a4a' : '#f3d9a4']]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y - 13); const my = Math.min((a.y + b.y) / 2 - 13 + sag, Math.max(a.y, b.y) + 8); g.quadraticCurveTo((a.x + b.x) / 2, my, b.x, b.y - 13); g.stroke(); } }
+  pos.forEach((p, i) => { const z = s.P[i], mine = i === co.slot, down = s.dead && s.dead.i === i; if (down && s.dead.c === 'fosso') return; bean(p.x, p.y + 1, COL[i], { run: z.g && Math.abs(z.vx) > .1 ? p.x * .075 : z.g ? null : 1.2, air: !z.g, dead: down, rot: down ? -.5 : z.haul >= 0 ? Math.sin(clock * .3) * .25 : 0, arms: z.haul >= 0, look: { s: 0, h: co.line[i][2] < HATS.length ? co.line[i][2] : 0 } }); });
+  if (P.dark > .01) { const q3 = 4, lw = Math.ceil(W / q3), lh = Math.ceil(HH / q3); if (lc.width !== lw || lc.height !== lh) { lc.width = lw; lc.height = lh; } lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, lw, lh); lg.fillStyle = `rgba(4,14,16,${.86 * P.dark})`; lg.fillRect(0, 0, lw, lh); lg.globalCompositeOperation = 'destination-out'; for (const p of pos) { const x = (p.x + ox + 30) / q3, y = (p.y - 30 + oy) / q3, r = 230 / q3, k = lg.createRadialGradient(x, y, r * .3, x, y, r); k.addColorStop(0, '#000'); k.addColorStop(1, '#0000'); lg.fillStyle = k; lg.fillRect(x - r, y - r, r * 2, r * 2); } g.drawImage(lc, -ox, -oy, lw * q3, lh * q3); }
+  // nomi: chi sta in cima alla torre ha il suo piu' in alto
+  g.textAlign = 'center'; g.lineJoin = 'round'; pos.forEach((p, i) => { const mine = i === co.slot, up = pos.some((q, j) => j !== i && Math.abs(q.x - p.x) < 24 && q.y < p.y - 10 && q.y > p.y - 70); g.font = '800 13px Figtree,sans-serif'; g.lineWidth = 4; g.strokeStyle = '#2d1033'; const t = mine ? 'TU' : co.line[i][1], x = up ? p.x - 16 : p.x, y = up ? p.y - 11 : p.y - 46 - (i % 2 && pos.some((q, j) => j !== i && Math.abs(q.x - p.x) < 52 && Math.abs(q.y - p.y) < 14) ? 15 : 0); g.textAlign = up ? 'right' : 'center'; g.strokeText(t, x, y); g.fillStyle = COL[i]; g.fillText(t, x, y); if (mine && !up) { g.fillStyle = COL[i]; g.strokeStyle = '#2d1033'; g.lineWidth = 2.5; const b = y - 18 - Math.abs(Math.sin(clock * .08)) * 4; g.beginPath(); g.moveTo(p.x - 7, b - 9); g.lineTo(p.x + 7, b - 9); g.lineTo(p.x, b); g.closePath(); g.stroke(); g.fill(); } }); g.textAlign = 'center';
+  for (const a of parts) dot(a); g.globalAlpha = 1;
+  for (const a of pops) { g.globalAlpha = Math.min(1, a.t / 16); g.font = '800 17px Figtree,sans-serif'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#2d1033'; g.strokeText(a.s, a.x, a.y); g.fillStyle = '#ffe03d'; g.fillText(a.s, a.x, a.y); } g.globalAlpha = 1; g.restore();
+  const y = ground * .36; if (co.msg) big2(co.msg, 'Si riparte appena torna.', y); else if (co.cur < 0) big2(co.cur < -165 ? '3' : String(Math.max(1, Math.ceil(-co.cur / 55))), (co.lv + 1) + '. ' + DUO.LEVELS[co.lv].n, y); else if (s.dead) big2(co.line[s.dead.i][1], DIED[s.dead.c] + '. Tutti indietro.', y, COL[s.dead.i]); else if (s.won) big2('Passati!', cad(s.falls), y);
+  $('n').textContent = cad(s.falls); $('fill').style.width = Math.max(0, Math.min(100, Math.min(...xs) / l.len * 100)) + '%';
+}
+
 // ---------- Icona sul telefono ----------
 let from = 'home';
 const appBtns = () => { $('bApp').hidden = $('wApp').hidden = !APP.can; };
@@ -1080,8 +1510,8 @@ $('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(f
 $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
 APP.onchange(appBtns); appBtns();
 
-addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
-window.__t = { get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
+addEventListener('resize', size); size(); sndLabel(); home(); if (!coLink() && !store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
+window.__t = { get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
 }
 </script>
 </body></html>

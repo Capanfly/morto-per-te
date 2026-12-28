@@ -51,5 +51,5 @@ const ONLINE = (() => {
     const r = await call(`${url}/boards/${b}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'm' }, op: asc(b) ? 'LESS_THAN' : 'GREATER_THAN', value: { integerValue: String(m) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
     return +r[0].result.aggregateFields.n.integerValue + 1;
   }
-  return { get on() { return !!CFG.project; }, week, uid, claim, sync, top, rank };
+  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, sync, top, rank };
 })();

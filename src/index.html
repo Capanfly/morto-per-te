@@ -62,11 +62,16 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 @media(max-width:560px){#hud{flex-wrap:wrap;gap:8px}#n{flex:1}#bar{order:9;flex:0 0 100%}}
 @media(max-height:480px){#home{gap:7px;padding-top:12px}#home h1{font-size:44px}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
 #bApp{flex:1 1 100%;max-width:310px}#iL{margin:0;padding:0 0 0 1.4em;display:grid;gap:10px}#iL{list-style:decimal}#iL li{display:list-item;padding:0;border:0}
+#bDay{flex:1 1 100%;max-width:310px}@media(max-width:350px){#home .row button{min-width:132px;padding:10px 6px}}
+#dCode{text-transform:uppercase;font-weight:800;letter-spacing:.2em;text-align:center;font-size:20px}
+#rC{font:400 40px/1 "Bowlby One",Impact,sans-serif;letter-spacing:.12em;text-align:center}
+#rL{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rL li{display:flex;align-items:center;gap:10px;font-weight:700}#rL i{width:22px;height:26px;border-radius:11px;border:2.5px solid var(--ink);flex:none}#rL small{margin-left:auto;font-size:14px;font-weight:500}
+#rV{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#rV button{padding:0;min-height:46px}#rV button[aria-pressed=true]{background:var(--ink);color:#fff}#rV button:disabled{opacity:.35}
 </style></head><body>
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
 <div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
-<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
+<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bDuo" hidden>Legati, da 2 a 4</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
 <div class="panel" id="pMenu" hidden><div><header><button class="back" id="mBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In pausa</h2></header><p id="mInfo"></p><div class="row"><button class="go" id="mGo">Continua</button><button id="mRe">Ricomincia da zero</button><button id="mHome">Esci</button></div></div></div>
@@ -101,6 +106,14 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 
 <div class="panel" id="pApp" hidden><div><header><button class="back" id="iNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Sulla Home</h2></header><p id="iP"></p><ol id="iL"></ol><p class="note" id="iN"></p><button class="go" id="iGo">Installa</button><button id="iCopy">Copia il link</button></div></div>
 
+<div class="panel" id="pDuo" hidden><div><header><button class="back" id="dNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Legati</h2></header><p>Da due a quattro amici, ognuno col suo telefono, legati alla stessa corda. Se uno cade, l’altro lo tiene. Passate tutti o nessuno.</p>
+<button class="go" id="dNew">Crea una stanza</button>
+<label>Hai ricevuto un codice?<input id="dCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 caratteri"></label><button id="dJoin">Entra</button>
+<p class="err" id="dErr" hidden></p></div></div>
+
+<div class="panel" id="pRoom" hidden><div><header><button class="back" id="rNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="rT">Stanza</h2></header><p id="rP" aria-live="polite"></p><div id="rC"></div><button id="rShare">Invita gli amici</button><ul id="rL"></ul>
+<div id="rV" role="group" aria-label="Livello"></div><button class="go" id="rGo">Si parte</button><p class="note" id="rN"></p></div></div>
+
 <div class="panel" id="pTxt" hidden><div><h2>Copia da qui</h2><p>Il browser non mi lascia copiare da solo. Seleziona il testo e copialo.</p><textarea id="txt" readonly style="height:170px"></textarea><button class="go" id="tOk">Fatto</button></div></div>
-<script src="app.js"></script><script src="engine.js"></script><script src="items.js"></script><script src="worlds.js"></script><script src="online.js"></script><script src="music.js"></script><script src="game.js"></script>
+<script src="app.js"></script><script src="engine.js"></script><script src="items.js"></script><script src="worlds.js"></script><script src="online.js"></script><script src="duo.js"></script><script src="net.js"></script><script src="music.js"></script><script src="game.js"></script>
 </body></html>

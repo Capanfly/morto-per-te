@@ -70,6 +70,7 @@ const today = () => { const d = new Date(); return Math.max(1, Math.round((Date.
 const title = id => id < 10000 ? 'giorno ' + id : 'livello ' + id;
 let night = null; const lc = document.createElement('canvas'), lg = lc.getContext('2d');
 let W = 0, HH = 0, sc = 1, dpr = 1;
+let co = null; // stanza di Legati
 let mode = 'home', group = false, L, C = [], p, q = null, name = '', who = [], hold = false, acc = 0, last = 0, wait = 0, combo = 0, used = new Set(), parade = 0, best = 0, bmem = { hold: 0 };
 let cam = { x: 0, y: 0 }, shake = 0, parts = [], pops = [], squash = 0, body = null, clock = 0;
 
@@ -96,6 +97,7 @@ let km = 0, big = null; // big: scritta grande al centro (mondo o chilometro)
 function alone() { group = false; lone = true; L = ENG.endless(ENG.ROAD); deco = scenery(L); acts = -1; C = []; who = []; best1 = store.get('solo2') || 0; km = 0; life(store.get('chi') || pick(NAMES)); }
 function solo(id) { group = false; lone = false; const r = store.get('run2'); const ok = r && r.id === id && Array.isArray(r.C) && Array.isArray(r.who) && r.C.length === r.who.length; load(id, ok ? r.C : [], ok ? r.who : []); life(freshName()); }
 function home() {
+  if (co) coLeave();
   mode = 'home'; group = lone = false; hidePanels(); $('home').hidden = false; $('hud').hidden = true; if (mus) { mus.rise(); mus.volume(snd ? 0 : 1); }
   load(today()); p = ENG.spawn(); q = { ...p }; name = 'Ugo'; look = anyLook(); badge(); bmem = { hold: 0 }; body = null; cam.x = p.x; demo = 0; hAct = 0;
   const b = store.get('best2.' + today()); $('rec').textContent = 'Giorno ' + today() + (b ? '. Il tuo record: ' + pl(b) + ', minimo ' + L.toll : '. Minimo possibile: ' + pl(L.toll)) + (store.get('solo2') ? '. Solitario: ' + store.get('solo2') + ' m' : '') + (store.get('chi') ? '. Giochi come ' + store.get('chi') : '');
@@ -269,16 +271,16 @@ $('aT').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; clo
 $('aNo').onclick = home;
 $('tOk').onclick = () => { if (back) show(back); else { hidePanels(); $('dead').hidden = false; } };
 $('menu').onclick = goBack;
-$('mGo').onclick = () => { if (mus) mus.volume(snd ? 0 : 1); hidePanels(); mode = 'play'; acc = 0; if (paused === 'dead') { mode = 'dead'; $('dead').hidden = false; } };
+$('mGo').onclick = () => { if (co) return coResume(); if (mus) mus.volume(snd ? 0 : 1); hidePanels(); mode = 'play'; acc = 0; if (paused === 'dead') { mode = 'dead'; $('dead').hidden = false; } };
 $('mBk').onclick = () => $('mGo').click();
 $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id); life(group ? n : freshName()); };
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pRoom: 'rNo' };
 function goBack() {
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
-  if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
+  if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
 for (const i of ['pMenu', 'pArm', 'pTop', 'pApp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
@@ -289,28 +291,32 @@ if (window.top === window.self) try {
 } catch {}
 let paused = '';
 function pause() { if (mode !== 'play') return; paused = mode; mode = 'menu'; if (mus) mus.volume(snd ? 0 : .25); $('mInfo').textContent = lone ? 'Solitario: ' + metres() + ' metri, record ' + best1 + '. Se esci adesso, contano lo stesso.' : 'Morto per te, ' + title(L.id) + '. ' + (C.length === 1 ? '1 morto' : C.length + ' morti') + ' finora, minimo possibile ' + L.toll + '.' + (group ? '' : L.id < 10000 ? ' Se esci, i caduti restano dove sono.' : ' Se esci, la prossima volta ne trovi uno nuovo.'); show('pMenu'); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') pause(); if (ac) ac.suspend().catch(() => {}); } else if (ac) audio(); });
+document.addEventListener('visibilitychange', () => { if (co) coVisible(); if (document.hidden) { if (mode === 'play') pause(); if (ac) ac.suspend().catch(() => {}); } else if (ac) audio(); });
 
-function press() { audio(); if (mode === 'dead' && wait <= 0 && !group) { if (lone) return alone(); life(freshName()); return; } if (mode === 'play') hold = tap = true; if (mode === 'parade' && parade > 40) parade = 1e9; }
+function press() { audio(); if (mode === 'duo') return coPress(1); if (mode === 'dead' && wait <= 0 && !group) { if (lone) return alone(); life(freshName()); return; } if (mode === 'play') hold = tap = true; if (mode === 'parade' && parade > 40) parade = 1e9; }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-addEventListener('pointerup', () => hold = false); addEventListener('pointercancel', () => hold = false); addEventListener('blur', () => hold = false);
+const release = () => { hold = false; if (mode === 'duo') coPress(0); };
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, release);
 // iOS: niente lente, selezione o zoom tenendo premuto; l'audio si sblocca solo al rilascio del dito.
 cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 addEventListener('touchend', audio); addEventListener('click', audio); document.addEventListener('gesturestart', e => e.preventDefault());
 cv.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') { if (e.key === 'Enter' && e.target.id === 'nome') $('jGo').click(); if (e.key === 'Enter' && e.target.id === 'next') $('sGo').click(); if (e.key === 'Enter' && e.target.id === 'chi') $('cGo').click(); return; }
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') { if (e.key === 'Enter' && e.target.id === 'nome') $('jGo').click(); if (e.key === 'Enter' && e.target.id === 'next') $('sGo').click(); if (e.key === 'Enter' && e.target.id === 'chi') $('cGo').click(); if (e.key === 'Enter' && e.target.id === 'dCode') $('dJoin').click(); return; }
   if (e.key === 'Escape') return goBack();
-  if (![' ', 'ArrowUp', 'w', 'W'].includes(e.key) || !['play', 'dead', 'parade'].includes(mode)) return;
+  if (![' ', 'ArrowUp', 'w', 'W'].includes(e.key) || !['play', 'dead', 'parade', 'duo'].includes(mode)) return;
   e.preventDefault(); if (!e.repeat) press();
 });
-addEventListener('keyup', e => { if ([' ', 'ArrowUp', 'w', 'W'].includes(e.key)) hold = false; });
+addEventListener('keyup', e => { if ([' ', 'ArrowUp', 'w', 'W'].includes(e.key)) release(); });
 
 // ---------- Passo ----------
-function tick() {
+function fxTick() {
   clock++; if (shake > .3) shake *= .86; else shake = 0; squash *= .82;
   for (const a of parts) { a.x += a.vx; a.y += a.vy; a.vy += a.g ?? .3; a.t--; } parts = parts.filter(a => a.t > 0);
   for (const a of pops) { a.y -= .7; a.t--; } pops = pops.filter(a => a.t > 0);
+}
+function tick() {
+  fxTick();
   if (body) body.t = Math.min(1, body.t + 1 / 22);
   if (mode === 'play' || mode === 'home') {
     if (mode === 'home' && calm) return;
@@ -366,6 +372,20 @@ function hills(k, base, amp, col, seed) {
 function sawShape(r, a) { g.save(); g.rotate(a); const n = Math.round(r / 3.2) + 5; g.beginPath(); for (let i = 0; i < n; i++) { const t = i / n * 6.283; g.lineTo(Math.cos(t) * (r + 6), Math.sin(t) * (r + 6)); g.lineTo(Math.cos(t + .26 * 12 / n) * (r - 3), Math.sin(t + .26 * 12 / n) * (r - 3)); } g.closePath(); g.fillStyle = '#fff6ee'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2d1033'; g.stroke(); g.fillStyle = '#d92d3a'; g.beginPath(); g.arc(0, 0, r * .42, 0, 7); g.fill(); g.stroke(); g.restore(); }
 
 const jam = i => ENG.blocked(C, i) || (lone && body && body.c.h === i); // in solitario conta solo per il disegno
+function backdrop(P, zk, ground) {
+  g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+  const sg = g.createLinearGradient(0, 0, 0, ground); sg.addColorStop(0, P.sky[0]); sg.addColorStop(1, P.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, W, HH);
+  g.fillStyle = P.sun; g.beginPath(); g.arc(W * .76, ground - 120, Math.min(120, W * .2), 0, 7); g.fill();
+  if (zk === 'luna' || zk === 'inferno' || zk === 'circo') for (let i = 0; i < 26; i++) { // stelle, scintille, coriandoli
+    const u = (i * 137.5 + (zk === 'luna' ? -cam.x * .04 : Math.sin(clock * .02 + i) * 14 - cam.x * .3)) % W, v = zk === 'luna' ? (i * 61) % ground : zk === 'inferno' ? ground - (i * 47 + clock * 1.4) % ground : (i * 47 + clock * .8) % ground;
+    g.fillStyle = zk === 'luna' ? '#fff' : zk === 'inferno' ? '#ffd24a' : ['#d92d3a', '#ffe03d', '#12b5b0'][i % 3]; const z = 1.5 + i % 3; g.fillRect(u < 0 ? u + W : u, v, zk === 'circo' ? z * 2 : z, z);
+  }
+  hills(.12, ground - 50, 34, P.far, 2); hills(.3, ground - 14, 26, P.mid, 7);
+}
+function signBox(s) {
+    g.font = '700 15px Figtree,sans-serif'; const ls = []; let l = ''; for (const w of s.s.split(' ')) { if ((l + w).length > 26) { ls.push(l.trim()); l = ''; } l += w + ' '; } ls.push(l.trim());
+    const h = ls.length * 19 + 16; g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -60, 6, 60); g.fillStyle = '#fff6ee'; g.beginPath(); g.roundRect(s.x - 112, -118 - h, 224, h, 10); g.fill(); g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -118, 6, 60); ls.forEach((t, i) => g.fillText(t, s.x, -118 - h + 24 + i * 19));
+}
 function draw(al) {
   const px = q.x + (p.x - q.x) * al, py = q.y + (p.y - q.y) * al;
   let fx = px; if (mode === 'parade' || mode === 'win') { const t = Math.min(1, Math.max(0, (parade - 30) / 220)), e = t * t * (3 - 2 * t); fx = L.len * (1 - e); }
@@ -374,15 +394,7 @@ function draw(al) {
   const ty = mode === 'parade' || mode === 'win' ? 0 : Math.min(0, py + 90) * .7; cam.y += (Math.max(ty, -HH * .5) - cam.y) * .08;
   const P = blend(L, cam.x + W * .2); if (night !== !!P.night) { night = !!P.night; document.body.classList.toggle('night', night); }
   const ox = W * .27 - cam.x, oy = ground - cam.y;
-  g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
-  const sg = g.createLinearGradient(0, 0, 0, ground); sg.addColorStop(0, P.sky[0]); sg.addColorStop(1, P.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, W, HH);
-  g.fillStyle = P.sun; g.beginPath(); g.arc(W * .76, ground - 120, Math.min(120, W * .2), 0, 7); g.fill();
-  const zk = L.acts[ENG.actAt(L, cam.x)].k;
-  if (zk === 'luna' || zk === 'inferno' || zk === 'circo') for (let i = 0; i < 26; i++) { // stelle, scintille, coriandoli
-    const u = (i * 137.5 + (zk === 'luna' ? -cam.x * .04 : Math.sin(clock * .02 + i) * 14 - cam.x * .3)) % W, v = zk === 'luna' ? (i * 61) % ground : zk === 'inferno' ? ground - (i * 47 + clock * 1.4) % ground : (i * 47 + clock * .8) % ground;
-    g.fillStyle = zk === 'luna' ? '#fff' : zk === 'inferno' ? '#ffd24a' : ['#d92d3a', '#ffe03d', '#12b5b0'][i % 3]; const z = 1.5 + i % 3; g.fillRect(u < 0 ? u + W : u, v, zk === 'circo' ? z * 2 : z, z);
-  }
-  hills(.12, ground - 50, 34, P.far, 2); hills(.3, ground - 14, 26, P.mid, 7);
+  const zk = L.acts[ENG.actAt(L, cam.x)].k; backdrop(P, zk, ground);
   g.save(); g.translate(ox + (Math.random() - .5) * shake, oy + (Math.random() - .5) * shake);
   const x0 = cam.x - W * .3 - 60, x1 = cam.x + W * .8 + 60, vis = (a, b) => b > x0 && a < x1;
   for (const d of deco) if (vis(d.x - 60, d.x + 60)) prop(g, d, P.mid, clock);
@@ -418,8 +430,7 @@ function draw(al) {
   }
   g.textAlign = 'center';
   if (!mode.startsWith('home')) for (const s of L.signs) if (vis(s.x - 180, s.x + 180)) { // cartelli
-    g.font = '700 15px Figtree,sans-serif'; const ls = []; let l = ''; for (const w of s.s.split(' ')) { if ((l + w).length > 26) { ls.push(l.trim()); l = ''; } l += w + ' '; } ls.push(l.trim());
-    const h = ls.length * 19 + 16; g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -60, 6, 60); g.fillStyle = '#fff6ee'; g.beginPath(); g.roundRect(s.x - 112, -118 - h, 224, h, 10); g.fill(); g.fillStyle = '#2d1033'; g.fillRect(s.x - 3, -118, 6, 60); ls.forEach((t, i) => g.fillText(t, s.x, -118 - h + 24 + i * 19)); }
+signBox(s); }
   // traguardo
   if (vis(L.len - 60, L.len + 120)) { g.fillStyle = '#fff6ee'; g.fillRect(L.len, -150, 8, 150); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff6ee' : '#2d1033'; g.fillRect(L.len + 8 + a * 13, -150 + b * 13 + Math.sin(clock * .1 + a) * 3, 13, 13); } }
   // caduti
@@ -451,9 +462,156 @@ function draw(al) {
 }
 function frame(t) {
   const dt = Math.min(100, t - last || 0); last = t;
+  if (co) { coFrame(dt); if (co && co.roll) { drawDuo(); return requestAnimationFrame(frame); } }
   if (mode !== 'menu') { acc += dt * .06 * rate(); while (acc >= 1) { acc--; tick(); } }
   draw(mode === 'play' || mode === 'home' ? acc : 1); requestAnimationFrame(frame);
 }
+// ---------- Legati: in cordata, ognuno dal suo telefono ----------
+const COL = ['#ffe03d', '#6db4ff', '#ff8fc4', '#9be24a'], LATE = 75, FAR = 25000;
+const cad = n => n === 1 ? '1 caduta' : n + ' cadute', duoBest = () => store.get('duo') || {}, duoOpen = () => { let i = 0; while (duoBest()[i] !== undefined) i++; return Math.min(i, DUO.count - 1); };
+$('bDuo').hidden = !ONLINE.rt;
+function coOpen(code = '') {
+  audio(); if (!store.get('chi')) return askName(() => store.get('chi') ? coOpen(code) : home(), 'Per giocare insieme serve un nome.');
+  mode = 'menu'; err('dErr', ''); $('dCode').value = code; $('dNew').disabled = $('dJoin').disabled = false; show('pDuo'); if (code) $('dJoin').click();
+}
+async function coEnter(f) {
+  $('dNew').disabled = $('dJoin').disabled = true; err('dErr', ''); let r; const off = m => { err('dErr', m); $('dNew').disabled = $('dJoin').disabled = false; };
+  try { r = await f(store.get('chi'), owns('h', me.h) ? me.h : 0); } catch { return off('Non riesco a collegarmi. Controlla la rete e riprova.'); }
+  if (!r) return off('Questa stanza non esiste più. Controlla il codice o creane una nuova.'); if ($('pDuo').hidden) return r.close();
+  co = { room: r, host: r.host, me: r.me, ph: 'lobby', run: 0, lv: duoOpen(), line: [], seen: {}, away: {}, echo: {}, rtt: [], off: 0, cur: 0, roll: null, slot: -1, vis: [], prev: null, done: new Map(), sent: 0, dialed: -1e9, hush: 0, msg: '', res: null };
+  r.onroom = coRoom; r.onmsg = coMsg; r.ongone = () => { if (!co || co.room !== r) return; co = null; coBye('Chi aveva creato la stanza è uscito.'); }; coRoom();
+}
+function coBye(m) { if (co) coLeave(); home(); mode = 'menu'; $('dCode').value = ''; $('dNew').disabled = $('dJoin').disabled = false; show('pDuo'); err('dErr', m); }
+function coLeave() { const r = co.room; co = null; r.close(); if (mus) { mus.level = 2; mus.world(L.acts[0].k); } }
+const coHere = u => u === co.me || performance.now() - (co.seen[u] || -1e9) < 7000;
+function coRoom() { // pannello della stanza
+  if (!co || co.ph === 'play') return; const m = co.room.members(), win = co.res, h = co.room.tree?.h, boss = m.find(x => x.u === h); mode = 'menu'; if ($('pRoom').hidden) show('pRoom');
+  const in4 = m.filter(x => coHere(x.u)).slice(0, 4), ok = in4.length > 1;
+  const sig = JSON.stringify([m, in4.length, co.lv, h, win && win.falls, co.ph]); if (sig === co.sig && !$('pRoom').hidden) return; co.sig = sig; // non ridisegnare i pulsanti sotto il dito
+  $('rT').textContent = win ? (win.falls ? 'Passati!' : 'Perfetti!') : 'Stanza';
+  const best = win && win.save.some(Boolean) ? win.save.indexOf(Math.max(...win.save)) : -1;
+  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
+  $('rP').hidden = !$('rP').textContent; $('rC').textContent = co.room.code; $('rC').hidden = !!win; $('rShare').textContent = win ? 'Vantatevi in chat' : 'Invita gli amici';
+  $('rL').replaceChildren(...m.map((x, i) => { const l = document.createElement('li'), d = document.createElement('i'), s = document.createElement('small'); d.style.background = COL[i] || '#ccc'; s.textContent = !coHere(x.u) ? 'si sta collegando' : x.u === co.me ? 'tu' : x.u === h ? 'ospita' : ''; l.append(d, x.n, s); return l; }));
+  const top = duoOpen(); $('rV').replaceChildren(...DUO.LEVELS.map((v, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = v.n; b.setAttribute('aria-label', 'Livello ' + (i + 1) + ', ' + v.n); b.setAttribute('aria-pressed', i === co.lv); b.disabled = !co.host || i > top; b.onclick = () => { co.lv = i; coSend(); coRoom(); }; return b; }));
+  $('rV').hidden = $('rGo').hidden = !co.host; $('rGo').disabled = !ok; $('rN').textContent = 'Livello ' + (co.lv + 1) + ': ' + DUO.LEVELS[co.lv].n + '. ' + (co.host ? duoBest()[co.lv] !== undefined ? 'Il vostro record: ' + cad(duoBest()[co.lv]) + '.' : '' : 'Fa partire ' + (boss ? boss.n : 'chi ospita') + '.');
+}
+$('bDuo').onclick = () => coOpen(); $('dNo').onclick = home; $('rNo').onclick = home;
+$('dNew').onclick = () => coEnter((n, h) => NET.create(n, h));
+$('dJoin').onclick = () => { const c = $('dCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!NET.valid(c)) return err('dErr', 'Il codice ha 5 caratteri. Controllalo.'); coEnter((n, h) => NET.join(c, n, h)); };
+$('rShare').onclick = async e => {
+  const b = e.currentTarget, u = location.origin + location.pathname, w = co.res, text = w ? 'Legati in ' + w.line.length + ', «' + DUO.LEVELS[w.lv].n + '» con ' + cad(w.falls) + ' 🪢💀 Fate di meglio?' : 'Vieni in cordata con me su Morto per te. Se cado mi tieni? 🪢', link = w ? u : u + '?stanza=' + co.room.code;
+  if (navigator.share && /Android|iPhone|iPad|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints) try { return await navigator.share({ text, url: link }); } catch (x) { if (x.name === 'AbortError') return; }
+  copy(b, text + '\n' + link);
+};
+function coLink() { const c = new URLSearchParams(location.search).get('stanza'); if (c === null) return false; try { history.replaceState(history.state, '', location.pathname); } catch {} if (!ONLINE.rt || !NET.valid(c.toUpperCase())) return false; coOpen(c.toUpperCase()); return true; }
+$('rGo').onclick = () => { const line = co.room.members().filter(x => coHere(x.u)).slice(0, 4).map(x => [x.u, x.n, x.k]); if (line.length < 2) return; coStart(co.run + 1, co.lv, line); coSend(); };
+function coStart(run, lv, line) {
+  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1 }); co.done.clear(); parts = []; pops = []; shake = 0;
+  if (co.slot < 0) { co.ph = 'watch'; return coRoom(); }
+  co.roll = new DUO.Roll(l, co.host); co.deco = scenery({ segs: l.segs.map(s => ({ ...s, s: 0 })), acts: [{ x: 0, k: l.k }] }); const n = performance.now(); for (const a of line) co.seen[a[0]] = Math.max(co.seen[a[0]] || 0, n - 1000); co.away = {};
+  hidePanels(); mode = 'duo'; $('home').hidden = true; $('hud').hidden = false; $('marks').replaceChildren(); $('n').textContent = cad(0); audio(); if (mus) { mus.world(l.k); mus.level = 2; mus.volume(snd ? 0 : 1); mus.rise(); }
+}
+function coEnd(res) { // fine del livello, o ritorno alla stanza
+  co.roll = null; co.ph = 'lobby'; co.res = res; $('hud').hidden = true;
+  if (res) { const b = duoBest(); if (b[res.lv] === undefined) earn(20); if (b[res.lv] === undefined || res.falls < b[res.lv]) { b[res.lv] = res.falls; store.set('duo', b); } earn(10); saveMe(); if (co.host) co.lv = Math.min(res.lv + 1, DUO.count - 1); if (mus) [0, 1, 2, 3, 4, 5].forEach(i => tone(mus.chord(i), .3, 'triangle', .1, undefined, i * .08)); }
+  mode = 'menu'; show('pRoom'); coRoom();
+}
+function coSend() {
+  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
+  if (co.host) { d.ph = co.ph; d.lv = co.lv; if (co.res) d.w = co.res; if (R) { d.line = co.line; d.t = co.cur; d.pz = co.msg; d.in = co.line.map((_, i) => R.recent(i)); const T = R.t - LATE; if (T > 0) d.s = [T, R.snap(T)]; } }
+  else if (R) d.in = R.recent(co.slot);
+  co.room.send(d);
+}
+function coMsg(u, d) {
+  if (!co) return; const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
+  if (Array.isArray(e)) { lag = Math.max(0, n - e[0] - e[1]) / 2; } if (first && co.ph !== 'play') coRoom();
+  const R = co.roll;
+  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
+  if (d.ph === 'play' && Array.isArray(d.line) && d.line.length > 1 && d.line.length < 5 && DUO.LEVELS[d.lv]) {
+    if (d.r !== co.run || co.ph === 'lobby') coStart(d.r, d.lv, d.line); if (!co.roll) return; const Q = co.roll;
+    if (Array.isArray(d.in)) d.in.forEach((a, i) => { if (i !== co.slot && Q.inp[i] && Array.isArray(a)) Q.add(i, a); });
+    if (d.s && d.s[1] && d.s[1].P && d.s[1].P.length === co.line.length) { const old = Q.s.P.map(p => [p.x, p.y]), t = Q.t; if (Q.adopt(d.s[0], d.s[1]) && Q.t === t) coFix(old); }
+    // l'orologio di chi ospita: conta il messaggio che ha viaggiato meglio
+    if (d.pz !== co.pz) co.rtt = []; co.pz = d.pz; co.rtt.push([lag, d.t + lag / 16.667 - (d.pz ? 0 : n / 16.667)]); if (co.rtt.length > 12) co.rtt.shift(); co.off = co.rtt.reduce((a, b) => b[0] < a[0] ? b : a)[1]; co.msg = d.pz || '';
+  } else if (d.ph === 'lobby') { co.lv = d.lv | 0; if (co.lv >= DUO.count) co.lv = 0; if (co.ph !== 'lobby') coEnd(d.w || null); else if (co.shown !== co.lv) { co.shown = co.lv; coRoom(); } }
+}
+function coFix(old) { const R = co.roll, ev = R.fix(); R.s.P.forEach((p, i) => { const v = co.vis[i]; v.x += old[i][0] - p.x; v.y += old[i][1] - p.y; if (Math.abs(v.x) + Math.abs(v.y) > 260) v.x = v.y = 0; }); for (const e of ev || []) if (e[0] > R.t - 40) coEvent(e[0], e.slice(1)); }
+function coPress(v) {
+  const R = co && co.roll; if (!R || co.slot < 0 || !v && co.press < 0) return; const t = Math.max(R.t + 1, co.press + 1); if (v) co.press = t; else co.press = -1;
+  R.add(co.slot, [[t, v]]); coSend();
+}
+const coPause = () => { mode = 'menu'; coPress(0); $('mInfo').textContent = 'Il gioco è fermo per tutta la cordata.'; $('mRe').hidden = true; show('pMenu'); if (mus) mus.volume(snd ? 0 : .25); coSend(); };
+const coResume = () => { $('mRe').hidden = false; hidePanels(); mode = 'duo'; if (mus) mus.volume(snd ? 0 : 1); coSend(); };
+function coVisible() { const n = performance.now(); if (!document.hidden) for (const u in co.seen) co.seen[u] = n; coPress(0); coSend(); }
+function coFrame(dt) {
+  const n = performance.now(), R = co.roll, room = co.room, h = room.tree?.h;
+  if (!co.host && h && !room.direct(h) && n - co.dialed > 20000 && (co.dials = co.dials || 0) < 6) { co.dialed = n; co.dials++; room.dial(); }
+  if (co.hush && n - co.sent > 25 || n - co.sent > (R ? room.slow ? 400 : 66 : room.slow ? 2500 : 1000)) { co.hush = 0; coSend(); if (!R && n - (co.drawn || 0) > 2000) { co.drawn = n; coRoom(); } }
+  if (!R) return; co.fx = (co.fx || 0) + dt * .06; while (co.fx >= 1) { co.fx--; fxTick(); }
+  if (co.host) {
+    const stay = co.line.filter(a => room.tree?.p?.[a[0]]); if (stay.length < co.line.length) { coEnd(null); coSend(); $('rP').hidden = false; $('rP').textContent = 'Qualcuno ha lasciato la corda. Si ricomincia dalla stanza.'; return; }
+    const w = co.line.find(a => a[0] !== co.me && n - co.seen[a[0]] > 2500), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
+    if (w && n - co.seen[w[0]] > FAR) return room.kick(w[0]); if (!co.msg) co.cur += dt * .06;
+  } else {
+    const q = n - co.seen[h]; if (q > FAR) return coBye('Il collegamento si è perso.'); if (q > 2500) co.msg = 'Aspettiamo ' + (co.line.find(a => a[0] === h) || ['', 'la rete'])[1];
+    const to = co.off + (co.pz ? 0 : n / 16.667), gap = to - co.cur; if (co.rtt.length && q < 2500) { if (Math.abs(gap) > 40) co.cur = to; else co.cur += co.pz ? gap * .1 : dt * .06 * (1 + Math.max(-.2, Math.min(.2, gap * .06))); }
+  }
+  const s0 = Math.ceil(-co.cur / 55); if (co.cur < 0 && s0 !== co.said && s0 < 4) { co.said = s0; tone(440, .12, 'triangle', .1); }
+  const was = R.s.P.map(p => [p.x, p.y]); if (R.dirty <= R.t) coFix(was);
+  const to = Math.floor(co.cur); let k = 0; while (R.t < to && k++ < 240) { co.prev = R.s.P.map(p => [p.x, p.y]); for (const e of R.next()) coEvent(R.t, e); }
+  for (const v of co.vis) { v.x *= .84; v.y *= .84; }
+  if (co.host) { const f = R.snap(R.t - LATE); if (f && f.won) { const res = { lv: co.lv, falls: f.falls, save: f.save, line: co.line.map(a => ['', a[1]]) }; coEnd(res); coSend(); } }
+}
+function coEvent(t, [k, i, a]) {
+  const key = k + (k === 'bell' ? i + '.' + a : i ?? ''), o = co.done.get(key); if (o !== undefined && Math.abs(t - o) < 25) return; co.done.set(key, t); const P = co.roll.s.P, p = P[i], mine = i === co.slot, ch = j => mus ? mus.chord(j) : 440, n = co.line[i] && co.line[i][1];
+  if (k === 'jump') { if (mine) sfx('jump', co.roll.L.k); else tone(ch(i + 2) , .12, 'triangle', .035); }
+  if (k === 'land' && mine && a > 5) sfx('land', a);
+  if (k === 'haul' && a) { tone(180, .25, 'sawtooth', .05, 420); const j = p.haul; if (j >= 0) pops.push({ x: P[j].x, y: P[j].y - 46, s: (co.line[j] || [])[1] + ' ti tiene!', t: 60 }); }
+  if (k === 'bell') { tone(ch(i + 3) * 2, .5, 'sine', .14); burst(p.x, p.y - 40, COL[i], 8, 4); }
+  if (k === 'open') [0, 2, 4].forEach((s, j) => tone(ch(s + 1), .25, 'triangle', .1, undefined, j * .07));
+  if (k === 'pad') { burst(p.x, p.y, '#ffe03d', 8, 4); tone(240, .3, 'sine', .14, 900); }
+  if (k === 'ball') tone(70, .5, 'sawtooth', .1, 50);
+  if (k === 'cp') { tone(ch(4), .2, 'triangle', .08); }
+  if (k === 'dead') { shake = calm ? 0 : 12; burst(p.x, Math.min(p.y, p.ly + 60) - 14, COL[i], 22, 7); tone(220, .4, 'sawtooth', .1, 60); if (navigator.vibrate) try { navigator.vibrate(40); } catch {} }
+  if (k === 'win') P.forEach((z, j) => burst(z.x, z.y - 30, COL[j], 22, 9));
+}
+// ogni colore ha anche una forma, per chi li distingue poco
+function mark(i, x, y, r) { g.beginPath(); if (i === 0) g.arc(x, y, r, 0, 7); else if (i === 1) { g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 1.1, y + r * .85); g.lineTo(x - r * 1.1, y + r * .85); g.closePath(); } else if (i === 2) g.rect(x - r * .88, y - r * .88, r * 1.76, r * 1.76); else { for (let k = 0; k < 10; k++) { const a = k * .6283 - 1.5708, q = k % 2 ? r * .55 : r * 1.25; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); } }
+function big2(t, d, y, c = '#ffe03d') { g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#2d1033'; g.lineWidth = 8; g.font = '400 32px "Bowlby One",Impact,sans-serif'; g.strokeText(t, W / 2, y, W - 24); g.fillStyle = c; g.fillText(t, W / 2, y, W - 24); if (d) { g.font = '800 18px Figtree,sans-serif'; g.lineWidth = 5; g.strokeText(d, W / 2, y + 28, W - 24); g.fillStyle = '#fff6ee'; g.fillText(d, W / 2, y + 28, W - 24); } }
+const DIED = { fosso: 'Un volo nel vuoto', spine: 'Contro le spine', soffitto: 'Un salto troppo alto', sega: 'Contro la sega', masso: 'Contro il masso' };
+function drawDuo() {
+  const R = co.roll, l = R.L, s = R.s, al = Math.max(0, Math.min(1, co.cur - R.t)), N = l.N, pos = s.P.map((p, i) => { const q = co.prev && Math.abs(co.prev[i][0] - p.x) < 40 ? co.prev[i] : [p.x, p.y]; return { x: q[0] + (p.x - q[0]) * al + co.vis[i].x, y: q[1] + (p.y - q[1]) * al + co.vis[i].y }; });
+  const xs = pos.map(p => p.x), mid = (Math.max(...xs) + Math.min(...xs)) / 2, portrait = HH > W * 1.1, ground = HH * (portrait ? .62 : .74), my = pos[co.slot]; let tx = mid + 40; tx = Math.max(my.x - W * .36, Math.min(my.x + W * .36, tx)); if (Math.abs(tx - cam.x) > 700) { cam.x = tx; cam.y = my.y; } cam.x += (tx - cam.x) * .16;
+  const ly = Math.max(...pos.map((p, i) => Math.min(p.y, s.P[i].ly))); cam.y += (ly - cam.y) * .1; const P = blend({ acts: [{ x: 0, k: l.k }] }, cam.x); if (night !== !!P.night) { night = !!P.night; document.body.classList.toggle('night', night); }
+  const ox = W * .5 - cam.x, oy = ground - cam.y; backdrop(P, l.k, ground);
+  g.save(); g.translate(ox + (Math.random() - .5) * shake, oy + (Math.random() - .5) * shake); const x0 = cam.x - W * .5 - 60, x1 = cam.x + W * .5 + 60, vis = (a, b) => b > x0 && a < x1;
+  for (const d of co.deco) if (vis(d.x - 60, d.x + 60)) prop(g, d, P.mid, clock);
+  const now = s.t + al;
+  for (const z of l.saws) { const o = DUO.sawAt(z, now); if (!vis(o.x - 60, o.x + 60)) continue; if (z.ay) { g.strokeStyle = P.deep; g.lineWidth = 6; g.beginPath(); g.moveTo(z.x, z.y - z.ay - 700); g.lineTo(z.x, o.y); g.stroke(); } g.save(); g.translate(o.x, o.y); sawShape(z.r, clock * .16); g.restore(); }
+  for (const a of l.segs) if (vis(a.a, a.b)) { const e = a.a <= 0 ? x0 : a.a; g.fillStyle = P.gr; g.fillRect(e, a.y, a.b - e + .5, 1600); g.fillStyle = P.lip; g.fillRect(e, a.y, a.b - e + .5, 9); g.save(); g.beginPath(); g.rect(e, a.y + 20, a.b - e, 1500); g.clip(); g.fillStyle = P.deep; for (let k = Math.floor(Math.max(x0, e) / 150) - 1; k * 150 < Math.min(x1, a.b); k++) { const u = ((k * 7919) % 13 + 13) % 13; g.beginPath(); g.ellipse(k * 150 + u * 8, a.y + 92 + u * 13, 26 + u * 2, 12 + u, 0, 0, 7); g.fill(); } g.restore(); }
+  g.fillStyle = '#fff6ee'; for (const z of l.spikes) if (vis(z.a, z.b)) { const n = Math.round((z.b - z.a) / 13), w = (z.b - z.a) / n; g.beginPath(); for (let k = 0; k < n; k++) { g.moveTo(z.a + k * w + 1, z.y); g.lineTo(z.a + (k + .5) * w, z.y - 17); g.lineTo(z.a + (k + 1) * w - 1, z.y); } g.fill(); }
+  for (const z of l.ceils) if (vis(z.a, z.b)) { g.fillStyle = P.gr; g.fillRect(z.a, z.y - 900, z.b - z.a, 900); g.fillStyle = '#fff6ee'; g.beginPath(); for (let x = z.a; x < z.b - 6; x += 13) { g.moveTo(x, z.y); g.lineTo(x + 6.5, z.y + 15); g.lineTo(x + 13, z.y); } g.fill(); }
+  g.strokeStyle = '#2d1033'; g.lineWidth = 2.5;
+  for (const z of l.bridges) if (vis(z.a, z.b)) { g.fillStyle = COL[z.on[0]]; g.beginPath(); g.roundRect(z.a, z.y, z.b - z.a, 14, 5); g.fill(); if (z.on[1] !== undefined) { g.fillStyle = COL[z.on[1]]; for (let x = z.a + 40; x < z.b - 20; x += 80) g.fillRect(x, z.y + 1, 40, 12); } g.beginPath(); g.roundRect(z.a, z.y, z.b - z.a, 14, 5); g.stroke(); for (let x = z.a + 20, k = 0; x < z.b; x += 40, k++) { g.fillStyle = '#2d1033'; mark(z.on[k % 2 && z.on.length > 1 ? 1 : 0], x, z.y + 7, 4); g.fill(); } }
+  for (const z of l.pads) if (vis(z.a, z.b)) { g.fillStyle = '#2d1033'; g.fillRect(z.a + 4, z.y - 7, 5, 9); g.fillRect(z.b - 9, z.y - 7, 5, 9); g.fillStyle = '#12b5b0'; g.beginPath(); g.roundRect(z.a, z.y - 10, z.b - z.a, 9, 4); g.fill(); g.stroke(); }
+  l.gates.forEach((z, k) => { if (!vis(z.x - 260, z.x + 40)) return; const o = s.open[k], b = co.gate || (co.gate = {}); const u = b[l.n + N + k] = (b[l.n + N + k] || 0) + ((o ? 1 : 0) - (b[l.n + N + k] || 0)) * .12; g.fillStyle = '#7a2c66'; g.fillRect(z.x, z.y - 900 - u * 190, 16, 900); g.fillStyle = o ? '#a7e34b' : '#ffe03d'; g.fillRect(z.x, z.y - 26 - u * 190, 16, 8); g.fillRect(z.x, z.y - 60 - u * 190, 16, 8);
+    z.bells.forEach((q, j) => { const on = o || (z.together ? s.t - s.rung[k][j] < 28 : s.rung[k][j] > 0), w = Math.max(0, 1 - (s.t - s.rung[k][j]) / 40) * Math.sin(clock * .7) * .5; g.fillStyle = '#2d1033'; g.fillRect(q.x - 1.5, q.y - 700, 3, 690); g.save(); g.translate(q.x, q.y - 10); g.rotate(w); g.fillStyle = on ? '#fff6ee' : COL[q.c]; g.strokeStyle = '#2d1033'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-14, 20); g.quadraticCurveTo(-10, 14, -10, 4); g.arc(0, 2, 10, Math.PI, 0); g.quadraticCurveTo(10, 14, 14, 20); g.closePath(); g.fill(); g.stroke(); g.fillStyle = on ? COL[q.c] : '#2d1033'; mark(q.c, 0, 7, 5); g.fill(); g.restore(); }); });
+  l.balls.forEach((z, k) => { if (s.balls[k] == null) return; const x = s.balls[k] - 2.2 * al; if (!vis(x - 40, x + 40)) return; g.save(); g.translate(x, z.y); if (l.k === 'circo') ball(g, z.r, x / z.r); else rock(g, z.r, x / z.r, l.k === 'inferno' ? '#d9483b' : '#5f8f86'); g.restore(); });
+  g.textAlign = 'center'; for (const z of l.signs) if (vis(z.x - 180, z.x + 180)) { g.save(); g.translate(0, z.y); signBox({ x: z.x, s: z.s }); g.restore(); }
+  if (vis(l.len - 60, l.len + 120)) { const y = l.segs[l.segs.length - 1].y; g.fillStyle = '#fff6ee'; g.fillRect(l.len, y - 150, 8, 150); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff6ee' : '#2d1033'; g.fillRect(l.len + 8 + a * 13, y - 150 + b * 13 + Math.sin(clock * .1 + a) * 3, 13, 13); } }
+  // corda: molle quando sono vicini, tesa quando tira
+  for (let i = 0; i + 1 < N; i++) { const a = pos[i], b = pos[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y), pull = s.P[i].haul === i + 1 || s.P[i + 1].haul === i, sag = pull ? 0 : Math.max(0, l.R - d) * .32; for (const [w, c] of [[7, '#2d1033'], [3.5, pull ? '#ff5a4a' : '#f3d9a4']]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y - 13); const my = Math.min((a.y + b.y) / 2 - 13 + sag, Math.max(a.y, b.y) + 8); g.quadraticCurveTo((a.x + b.x) / 2, my, b.x, b.y - 13); g.stroke(); } }
+  pos.forEach((p, i) => { const z = s.P[i], mine = i === co.slot, down = s.dead && s.dead.i === i; if (down && s.dead.c === 'fosso') return; bean(p.x, p.y + 1, COL[i], { run: z.g && Math.abs(z.vx) > .1 ? p.x * .075 : z.g ? null : 1.2, air: !z.g, dead: down, rot: down ? -.5 : z.haul >= 0 ? Math.sin(clock * .3) * .25 : 0, arms: z.haul >= 0, look: { s: 0, h: co.line[i][2] < HATS.length ? co.line[i][2] : 0 } }); });
+  if (P.dark > .01) { const q3 = 4, lw = Math.ceil(W / q3), lh = Math.ceil(HH / q3); if (lc.width !== lw || lc.height !== lh) { lc.width = lw; lc.height = lh; } lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, lw, lh); lg.fillStyle = `rgba(4,14,16,${.86 * P.dark})`; lg.fillRect(0, 0, lw, lh); lg.globalCompositeOperation = 'destination-out'; for (const p of pos) { const x = (p.x + ox + 30) / q3, y = (p.y - 30 + oy) / q3, r = 230 / q3, k = lg.createRadialGradient(x, y, r * .3, x, y, r); k.addColorStop(0, '#000'); k.addColorStop(1, '#0000'); lg.fillStyle = k; lg.fillRect(x - r, y - r, r * 2, r * 2); } g.drawImage(lc, -ox, -oy, lw * q3, lh * q3); }
+  // nomi: chi sta in cima alla torre ha il suo piu' in alto
+  g.textAlign = 'center'; g.lineJoin = 'round'; pos.forEach((p, i) => { const mine = i === co.slot, up = pos.some((q, j) => j !== i && Math.abs(q.x - p.x) < 24 && q.y < p.y - 10 && q.y > p.y - 70); g.font = '800 13px Figtree,sans-serif'; g.lineWidth = 4; g.strokeStyle = '#2d1033'; const t = mine ? 'TU' : co.line[i][1], x = up ? p.x - 16 : p.x, y = up ? p.y - 11 : p.y - 46 - (i % 2 && pos.some((q, j) => j !== i && Math.abs(q.x - p.x) < 52 && Math.abs(q.y - p.y) < 14) ? 15 : 0); g.textAlign = up ? 'right' : 'center'; g.strokeText(t, x, y); g.fillStyle = COL[i]; g.fillText(t, x, y); if (mine && !up) { g.fillStyle = COL[i]; g.strokeStyle = '#2d1033'; g.lineWidth = 2.5; const b = y - 18 - Math.abs(Math.sin(clock * .08)) * 4; g.beginPath(); g.moveTo(p.x - 7, b - 9); g.lineTo(p.x + 7, b - 9); g.lineTo(p.x, b); g.closePath(); g.stroke(); g.fill(); } }); g.textAlign = 'center';
+  for (const a of parts) dot(a); g.globalAlpha = 1;
+  for (const a of pops) { g.globalAlpha = Math.min(1, a.t / 16); g.font = '800 17px Figtree,sans-serif'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#2d1033'; g.strokeText(a.s, a.x, a.y); g.fillStyle = '#ffe03d'; g.fillText(a.s, a.x, a.y); } g.globalAlpha = 1; g.restore();
+  const y = ground * .36; if (co.msg) big2(co.msg, 'Si riparte appena torna.', y); else if (co.cur < 0) big2(co.cur < -165 ? '3' : String(Math.max(1, Math.ceil(-co.cur / 55))), (co.lv + 1) + '. ' + DUO.LEVELS[co.lv].n, y); else if (s.dead) big2(co.line[s.dead.i][1], DIED[s.dead.c] + '. Tutti indietro.', y, COL[s.dead.i]); else if (s.won) big2('Passati!', cad(s.falls), y);
+  $('n').textContent = cad(s.falls); $('fill').style.width = Math.max(0, Math.min(100, Math.min(...xs) / l.len * 100)) + '%';
+}
+
 // ---------- Icona sul telefono ----------
 let from = 'home';
 const appBtns = () => { $('bApp').hidden = $('wApp').hidden = !APP.can; };
@@ -474,6 +632,6 @@ $('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(f
 $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
 APP.onchange(appBtns); appBtns();
 
-addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
-window.__t = { get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
+addEventListener('resize', size); size(); sndLabel(); home(); if (!coLink() && !store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
+window.__t = { get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
 }
