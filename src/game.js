@@ -52,10 +52,10 @@ function tone(f, d = .1, type = 'square', v = .06, to = f, at = 0) {
 const me = Object.assign({ xp: 0, dead: 0, modi: [], day: 0, streak: 0, q: [], s: 0, h: 0, t: 0, f: 0, b: 0, seen: 0 }, store.get('me'));
 const saveMe = () => store.set('me', me);
 function level() { let l = 0, x = me.xp; while (l < PASS.length && x >= cost(l)) x -= cost(l++); return { l, x, need: l < PASS.length ? cost(l) : 0 }; }
-const owns = (k, i) => !i || (SETS[k][i].q ? me.q.includes(SETS[k][i].q) : PASS.findIndex(a => a[0] === k && a[1] === i) < level().l);
+const owns = (k, i) => !i || (me.x || []).includes(k + i) || (SETS[k][i].q ? me.q.includes(SETS[k][i].q) : PASS.findIndex(a => a[0] === k && a[1] === i) < level().l);
 let news = [], gained = 0;
 function fresh(k, i) { news.push({ k, i }); (me.nu = me.nu || []).push(k + i); }
-function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) fresh(PASS[i][0], PASS[i][1]); }
+function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) if ((me.x || []).includes(PASS[i].join(''))) { me.xp += 40; gained += 40; } else fresh(PASS[i][0], PASS[i][1]); } // gia' trovato in una bara: 40 anime al suo posto
 function quest(q, ok = true) { if (!ok || me.q.includes(q)) return; me.q.push(q); for (const k in SETS) { const i = SETS[k].findIndex(a => a.q === q); if (i > 0) fresh(k, i); } }
 // Missioni: tre al giorno, uguali per tutti. La prima e' sempre il livello di oggi.
 const MIS = { oggi: ['Finisci il livello di oggi', 1], caso: ['Finisci un livello a caso', 1], corsa: ['Fai 400 metri in una corsa del Solitario', 400], metri: ['Corri 1500 metri in tutto nel Solitario', 1500], grazie: ['Fatti aiutare da 15 caduti', 15], morti: ['Muori 12 volte', 12], modi: ['Muori in 3 modi diversi', 3], salti: ['Fai 150 salti', 150] }, PRIZE = 30;
@@ -180,7 +180,7 @@ const enroll = () => enrolling = enrolling || (async () => {
   return false;
 })().finally(() => enrolling = null);
 // Nome prenotato e risultati in sospeso spediti appena si apre il gioco, senza aspettare una partita.
-function checkIn() { if (ONLINE.on && store.get('chi')) enroll().then(ok => { if (mode === 'home') { if (!ok && taken) return askName(home, '«' + store.get('chi') + '» è già preso. Scegline un altro per entrare in classifica.'); record(); } if (ok) return ONLINE.sync(); }).catch(() => {}); }
+function checkIn() { if (ONLINE.on && store.get('chi')) enroll().then(ok => { if (mode === 'home') { if (!ok && taken) return askName(home, '«' + store.get('chi') + '» è già preso. Scegline un altro per entrare in classifica.'); record(); } if (ok) return ONLINE.sync().then(payday); }).catch(() => {}); }
 function win() {
   if (lone) { if (mus) mus.finale(8); quest('km5'); burst(p.x, p.y - 20, '#ffe03d', 60, 11); return lost('Cinque chilometri con una vita sola. E sei ancora in piedi.'); }
   if (mode === 'home') { tour = true; mode = 'homeDead'; wait = 1; return; }
@@ -273,16 +273,16 @@ $('cFun').onclick = () => { let n; do n = funny(); while (n === $('chi').value);
 $('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
-  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', hard = board === 'imp', unit = m => hard ? (m > 999 ? 'Battuto in ' + (100000 - m) : (m / 10).toFixed(1).replace('.', ',') + '%') : day ? pl(m) : m + ' m', mine = hard ? ONLINE.imp() : day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
-  const mio = m => hard && m > 999 ? prove(100000 - m) : unit(m);
+  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', hard = board === 'imp', unit = m => hard ? Math.floor(m / 10000) + '% in ' + (9999 - m % 10000) : day ? pl(m) : m + ' m', mine = hard ? ONLINE.imp() : day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
+  const mio = m => hard ? Math.floor(m / 10000) + '% in ' + prove(9999 - m % 10000) : unit(m); stakes();
   for (const b of $('tT').children) b.setAttribute('aria-pressed', b.dataset.b === board);
-  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = hard ? 'L’Impossibile: prima chi lo batte in meno tentativi, poi chi arriva più lontano.' : day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = hard ? 'Affronta L’Impossibile' : day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + unit(mine) : hard ? 'Non l’hai ancora affrontato.' : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
+  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = hard ? 'L’Impossibile: vince la percentuale più alta. A pari merito, chi ci è arrivato in meno tentativi.' : day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = hard ? 'Affronta L’Impossibile' : day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + mio(mine) : hard ? 'Non l’hai ancora affrontato.' : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
   if (!ONLINE.on) { $('tS').textContent = 'La classifica online non è ancora attiva. Il tuo risultato è salvato su questo dispositivo.'; return; }
   $('tS').textContent = 'Carico la classifica...';
   try {
     if (name) { if (await enroll()) await ONLINE.sync(); else if (my === ask && taken) return askName(ranking, '«' + name + '» è già preso. Scegline un altro per entrare in classifica.'); }
     const b = hard ? 'imp' : day ? td : board === 'w' ? ONLINE.week() : 'all', l = await ONLINE.top(b), r = name && mine && !l.some(x => x.id === ONLINE.uid()) ? await ONLINE.rank(b, mine) : 0; if (my !== ask) return;
-    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.className = 'me'; $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + mio(x.m); } e.append(a, n, m); return e; }));
+    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; dressCard(e, n, x.c, x.id === ONLINE.uid()); m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.classList.add('me'); $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + mio(x.m); } e.append(a, n, m); return e; }));
     if (r) $('tMe').textContent = 'Sei in posizione ' + r + ' con ' + mio(mine); $('tS').textContent = l.length ? '' : 'Ancora nessuno. Il primo posto è libero.';
   } catch (e) { if (my === ask) $('tS').textContent = hard && e.status === 403 ? 'Questa classifica si accende tra poco. Il tuo risultato è già salvato e parte da solo.' : 'Classifica non raggiungibile. Il tuo risultato resta salvato e parte appena torna la rete.'; }
 }
@@ -295,6 +295,98 @@ $('oA').onclick = e => { const a = e.target.dataset.a; if (a) { setSnd(+a); sett
 $('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'imp' ? impossible() : board === 'd' ? solo(today()) : alone();
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
+// ---------- Scheda giocatore ----------
+const ownsC = (k, i) => !i || (CARD[k][i]?.q ? me.q.includes(CARD[k][i].q) : cardAt(k, i) >= 0 && cardAt(k, i) < level().l), curC = k => ownsC(k, me['c' + k]) ? me['c' + k] || 0 : 0;
+const cardsMine = () => Object.keys(CARD).reduce((n, k) => n + CARD[k].filter((_, i) => i && ownsC(k, i)).length, 0);
+const extra = l => { const [k, i] = CPASS[l] || []; return k ? ' Per la scheda: ' + CKIND[k].toLowerCase() + ' «' + CARD[k][i].n + '».' : ''; };
+const FT = {};
+function foto(i) { // i ritratti si disegnano una volta sola
+  if (FT[i]) return FT[i]; const c = document.createElement('canvas'), old = g, T = 20, lk = o => bean(0, 0, '#ffe03d', { look: { s: 0, h: 0, ...o }, run: null }); c.width = c.height = 112; g = c.getContext('2d'); g.scale(2, 2); g.beginPath(); g.roundRect(0, 0, 56, 56, 13); g.clip();
+  const bg = [['#12b5b0', '#b9efc9'], ['#3b2a86', '#a87bff'], ['#1b0822', '#7a4a2b'], ['#5fb4ff', '#dff5ff'], ['#8c0a26', '#ff7a5a'], ['#3a1d78', '#a45cff'], ['#1f8fd6', '#9be8ff'], ['#ffae2b', '#ffeaa8'], ['#7a1030', '#ff8d42'], ['#22594f', '#8fe0c4'], ['#0d1140', '#5c70bd'], ['#2d1033', '#d9344f'], ['#5c0f3d', '#ffb400'], ['#05010a', '#6a45a8'], ['#0d0616', '#ff2a6d']][i], q = g.createLinearGradient(0, 0, 0, 56); q.addColorStop(0, bg[0]); q.addColorStop(1, bg[1]); g.fillStyle = q; g.fillRect(0, 0, 56, 56); g.translate(28, 28);
+  const big = (z, y) => { g.translate(-1, y); g.scale(z, z); };
+  if (i === 0) { big(1.7, 40); lk({}); } if (i === 1) { g.scale(.95, .95); batty(g, 3); } if (i === 2) { g.translate(0, 21); g.scale(1.4, 1.4); glow(g, 0, -12, 24, '#ffd23d'); impThing(0, '#2d1033', true, T); } if (i === 3) { g.translate(0, -3); g.strokeStyle = '#2d1033'; g.lineWidth = 1.5; for (const [x, y] of [[-12, 2], [12, 2], [0, -8]]) { g.beginPath(); g.moveTo(0, 30); g.lineTo(x, y + 9); g.stroke(); } impBall(-12, 2, '#ff5a7a', 0, 0); impBall(12, 2, '#5fd0ff', 0, 0); impBall(0, -8, '#ffe03d', 0, 0); }
+  if (i === 4) { g.translate(0, 32); g.scale(1.5, 1.5); impHand(0, 1, -999, 0); } if (i === 5) { g.scale(.38, .38); g.lineJoin = 'round'; g.beginPath(); for (const [x, y] of [[-20, -58], [20, -58], [40, -22], [24, 58], [-24, 58], [-40, -22]]) g.lineTo(x, y); g.closePath(); g.fillStyle = '#ffc93d'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#2d1033'; g.stroke(); g.lineWidth = 9; g.beginPath(); g.moveTo(0, -36); g.lineTo(0, 24); g.moveTo(-17, -16); g.lineTo(17, -16); g.stroke(); }
+  if (i === 6) { big(1.35, 40); lk({ h: 13 }); } if (i === 7) sawShape(17, .3); if (i === 8) { g.translate(0, 2); impBell(1.05, .18); } if (i === 9) { g.translate(-5, 4); g.scale(.95, .95); impScythe(1); } if (i === 10) { big(1.35, 32); lk({ h: 16 }); } if (i === 11) { g.translate(0, 5); impSkull(15, 0, 0); } if (i === 12) { big(1.1, 32); lk({ b: 6 }); } if (i === 13) { big(1.3, 35); lk({ s: 17 }); } if (i === 14) { big(1.3, 25); lk({ s: 18 }); }
+  g = old; return FT[i] = 'url(' + c.toDataURL() + ')';
+}
+function dressCard(e, name, c, mine) { // veste una riga: banner dietro, foto a sinistra, frase sotto il nome
+  c = Array.isArray(c) ? c : []; if (mine) c = [curC('n'), curC('a'), curC('p')]; const [n, a, p] = ['n', 'a', 'p'].map((k, i) => CARD[k][c[i]] ? c[i] : 0), B = CARD.n[n];
+  e.classList.add('tag'); if (B.m) e.classList.add(B.m); e.style.setProperty('--bn', B.c); name.style.backgroundImage = foto(a); name.dataset.p = CARD.p[p].n;
+}
+function bonus(j) { // il secondo premio, dentro la scheda del livello
+  const [k, i] = CPASS[j], e = document.createElement('u'); e.className = 'ex ' + k; if (k === 'n') e.style.setProperty('--bn', CARD.n[i].c); if (k === 'a') e.style.backgroundImage = foto(i); e.textContent = k === 'p' ? CARD.p[i].n : ''; if (k !== 'p') e.title = CKIND[k] + ' ' + CARD[k][i].n; return e;
+}
+let ck = 'n';
+function carta() {
+  mode = 'menu'; const me0 = $('qC'), n = document.createElement('b'), l = document.createElement('span'); me0.className = ''; me0.removeAttribute('style'); n.textContent = store.get('chi') || 'Il tuo nome'; l.textContent = 'Livello ' + level().l; me0.replaceChildren(n, l); dressCard(me0, n, [], true);
+  for (const b of $('qT').children) b.setAttribute('aria-pressed', b.dataset.k === ck);
+  const G = $('qG'), all = CARD[ck].map((_, i) => i), own = all.filter(i => ownsC(ck, i)), off = all.filter(i => !ownsC(ck, i)); G.className = ck; $('qN').textContent = CKIND[ck] + ', ne hai ' + own.length + ' su ' + all.length;
+  G.replaceChildren(...[...own.reverse(), ...off].map(i => { const x = CARD[ck][i], ok = ownsC(ck, i), b = document.createElement('button'), v = document.createElement('u'), t = document.createElement('small'); if (ck === 'n') { v.style.setProperty('--bn', x.c); v.className = x.m || ''; } if (ck === 'a') v.style.backgroundImage = foto(i); if (ck === 'p') v.textContent = x.n || 'Nessuna frase';
+    t.textContent = ok ? ck === 'p' ? '' : x.n : x.q ? x.d : 'Livello ' + (cardAt(ck, i) + 1); b.append(v, t); b.setAttribute('aria-label', (x.n || 'Nessuna frase') + (ok ? '' : ', ' + t.textContent)); b.disabled = !ok; b.setAttribute('aria-pressed', curC(ck) === i); b.onclick = () => { me['c' + ck] = i; saveMe(); tone(mus ? mus.chord(3) : 520, .16, 'triangle', .12); const y = G.scrollTop; carta(); G.scrollTop = y; }; return b; }));
+}
+$('aCard').onclick = () => { me.cseen = cardsMine(); saveMe(); show('pCarta'); carta(); }; $('qT').onclick = e => { if (e.target.dataset.k) { ck = e.target.dataset.k; carta(); $('qG').scrollTop = 0; } };
+$('qNo').onclick = () => { if (ONLINE.on && store.get('chi')) enroll().then(ok => ok && ONLINE.sync()).catch(() => {}); wardrobe(); };
+
+// ---------- Doni: accesso di ogni giorno, premi di classifica, bare misteriose ----------
+// Fino al posto n: anime e bara (0 niente, 1 misteriosa, 2 d'oro). Piu' dura la classifica, piu' vale.
+const PREMI = { d: [[1, 100, 1], [3, 60, 0], [10, 40, 0], [1 / 0, 15, 0]], w: [[1, 300, 2], [3, 200, 1], [10, 120, 0], [1 / 0, 40, 0]], m: [[1, 800, 2], [3, 500, 2], [10, 250, 1], [1 / 0, 60, 0]] };
+const DONI = [[15, 0], [20, 0], [25, 0], [0, 1], [35, 0], [50, 0], [0, 2]], BNOME = ['', 'Bara misteriosa', 'Bara d’oro'];
+const COFFIN = t => `<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M6 1h8l5 8-4 16H5L1 9z" fill="${t > 1 ? '#ffb400' : '#a45cff'}" stroke="#2d1033" stroke-width="2" stroke-linejoin="round"/><path d="M10 6v12M6.5 10h7" stroke="#2d1033" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+let don = null;
+const anime = n => n + (n === 1 ? ' anima' : ' anime'), accessi = () => store.get('acc') || { d: 0, n: 0 }, due = () => today() > accessi().d, canOpen = () => !gift && !gifts.length && Object.keys(BACK).every(i => $(i).hidden);
+const dot2 = () => { $('bDono').classList.toggle('due', due() || (me.bare || []).length > 0 || (store.get('paga') || []).length > 0); };
+function treats(boot) { // la prossima sorpresa in attesa, se siamo fermi in schermata iniziale
+  if (mode !== 'home' || !canOpen()) return; if (due() && (!boot || me.day) && don !== 0) return dono('day'); if ((store.get('paga') || []).length) return dono('pay'); if ((me.bare || []).length) dono('bara');
+}
+function dono(t) {
+  audio(); mode = 'menu'; const G = $('yG'), a = accessi(); don = { t, o: 0 }; G.className = t; G.replaceChildren(); $('yS').hidden = t !== 'bara'; $('yP').hidden = false; $('yGo').disabled = false;
+  if (t === 'day') {
+    const can = due(), k = can ? a.n % 7 : (a.n + 6) % 7; $('yH').textContent = 'Premio di oggi'; $('yP').textContent = can ? 'Uno per ogni giorno che passi a trovarci. Se ne salti uno non perdi niente.' : 'Già ritirato. Domani ce n’è un altro.'; $('yGo').textContent = can ? 'Ritira' : 'A domani';
+    G.append(...DONI.map((d, i) => { const e = document.createElement('div'); e.className = (i < k || !can && i === k ? 'had' : i === k ? 'now' : '') + (d[1] > 1 ? ' gold' : ''); e.innerHTML = '<small>Giorno ' + (i + 1) + '</small>' + (d[1] ? COFFIN(d[1]) : '<b>' + d[0] + '</b><small>anime</small>'); return e; }));
+  } else if (t === 'pay') {
+    $('yH').textContent = 'Premi di classifica'; $('yP').textContent = 'Classifiche chiuse. Ecco come sono finite per te:'; $('yGo').textContent = 'Ritira';
+    G.append(...store.get('paga').map(x => { const e = document.createElement('div'); e.innerHTML = '<b></b><span></span>' + (x.c ? COFFIN(x.c) : ''); e.children[0].textContent = x.r + '° posto'; e.children[1].textContent = x.t + ': ' + anime(x.a) + (x.c ? ' e una ' + BNOME[x.c].toLowerCase() : ''); return e; }));
+  } else { const c = me.bare[0]; don.c = c; $('yH').textContent = BNOME[c]; $('yP').textContent = c > 1 ? 'Dentro c’è di sicuro qualcosa di epico, o ancora meglio.' : 'Dentro c’è qualcosa che non hai ancora. Cosa, lo sa solo chi ci dorme.'; $('yGo').textContent = 'Apri'; }
+  show('pDono');
+}
+function open1(c) { // un oggetto del pass che non hai: piu' e' raro, piu' e' difficile
+  let l = PASS.filter(a => !owns(a[0], a[1])); if (c > 1 && l.some(a => rarity(...a) > 1)) l = l.filter(a => rarity(...a) > 1); if (!l.length) return null;
+  const w = l.map(a => [45, 30, 17, 7, 1.500][rarity(...a)] / l.filter(b => rarity(...b) === rarity(...a)).length); let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0; while (i < l.length - 1 && (x -= w[i]) > 0) i++; return l[i];
+}
+$('yGo').onclick = () => {
+  if (!don) return; const t = don.t, coin = () => [0, 4, 7, 12].forEach((x, i) => tone(523 * 2 ** (x / 12), .16, 'triangle', .11, undefined, i * .07)); gained = 0;
+  if (t === 'bara') { if (!don.o) { don.o = 1; $('yGo').disabled = true; tone(90, .7, 'sawtooth', .07, 160); } return; }
+  if (t === 'day') { if (!due()) return home(); const a = accessi(), d = DONI[a.n % 7]; store.set('acc', { d: today(), n: a.n + 1 }); if (d[0]) earn(d[0]); if (d[1]) (me.bare = me.bare || []).push(d[1]); }
+  let best = false; if (t === 'pay') { for (const x of store.get('paga')) { best = best || x.r === 1; earn(x.a); if (x.c) (me.bare = me.bare || []).push(x.c); } store.set('paga', []); }
+  if (t === 'pay' && best) quest('primo'); saveMe(); coin(); flushNews(); don = null; home(); treats();
+};
+$('yNo').onclick = () => { if (don && don.o) return; don = don && don.t === 'day' ? 0 : null; home(); }; $('bDono').onclick = () => { const f = due() ? 'day' : (store.get('paga') || []).length ? 'pay' : (me.bare || []).length ? 'bara' : 'day'; dono(f); };
+function donoShow() {
+  if (don.t !== 'bara') return; const c = $('yS'), w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 2), T = tick0(), cw = Math.round(w * d), ch = Math.round(h * d); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  if (don.o) don.o++; const o = don.o, u = Math.max(0, Math.min(1, (o - 34) / 22)), old = g, col = don.c > 1 ? '#ffb400' : '#a45cff', sh = calm ? 0 : o ? Math.sin(o * 1.300) * Math.min(7, o * .22) * (1 - u) : Math.sin(T * .9) * 3 * Math.max(0, Math.sin(T * .045) - .6);
+  g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2, h * .52); g.save(); g.rotate(T * .006); g.globalAlpha = .28 + u * .5; g.fillStyle = col; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-w * .09, -w); g.lineTo(w * .09, -w); g.fill(); } g.restore(); glow(g, 0, 0, h * (.5 + u * .4), u ? '#fff6d8' : col, .7);
+  const k = h / 150, box = f => { g.beginPath(); [[-20, -58], [20, -58], [40, -22], [24, 58], [-24, 58], [-40, -22]].forEach(([x, y]) => g.lineTo(x * f, y * f)); g.closePath(); }; g.scale(k, k); g.lineJoin = 'round'; g.translate(sh, 0); g.rotate(sh * .012); g.lineWidth = 5; g.strokeStyle = '#2d1033';
+  g.fillStyle = '#1b0822'; box(1); g.fill(); g.stroke(); if (u) glow(g, 0, 0, 60 * u + 10, '#ffffff', u); const bl = Math.sin(T * .05) > .96 ? .15 : 1; if (!u) { g.fillStyle = '#ffe03d'; for (const x of [-34, -27]) { g.beginPath(); g.ellipse(x + 1, -20, 2.200, 3.400 * bl, 0, 0, 7); g.fill(); } }
+  const aj = o ? 4 + Math.abs(sh) : 5 + 3 * Math.max(0, Math.sin(T * .045)); g.save(); g.translate(aj + u * 62, u * -26); g.rotate(.05 + u * 1.100); g.globalAlpha = 1 - u * .85; g.fillStyle = don.c > 1 ? '#ffc93d' : '#8a5a3a'; box(1); g.fill(); g.stroke(); g.lineWidth = 2.500; g.strokeStyle = don.c > 1 ? '#fff3c4' : '#b98155'; box(.82); g.stroke(); g.strokeStyle = '#2d1033'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -36); g.lineTo(0, 22); g.moveTo(-16, -17); g.lineTo(16, -17); g.stroke(); g.restore(); g.restore(); g = old;
+  if (o > (calm ? 4 : 62)) { const a = open1(me.bare.shift()); don = null; if (a) { (me.x = me.x || []).push(a.join('')); (me.nu = me.nu || []).push(a.join('')); gifts.push({ k: a[0], i: a[1], m: 1 }); giftAt = 0; } else { gained = 0; earn(150); flushNews(); } saveMe(); home(); if (!a) treats(); }
+}
+// Le classifiche chiuse si contano alla prima apertura dopo la fine. Quelle senza fine pagano una volta al mese.
+const mese = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+let paying = false;
+async function payday() {
+  if (!ONLINE.on || paying) return; paying = true; try {
+    const add = async (b, m, t, P) => { const r = await ONLINE.rank(b, m), x = P.find(a => r <= a[0]); store.set('paga', [...(store.get('paga') || []), { t, r, a: x[1], c: x[2] }]); };
+    if (!store.get('race')) store.set('race', Object.fromEntries(Object.entries(store.get('sent') || {}).filter(([b, m]) => m && /^[dw]\d/.test(b))));
+    for (const [b, m] of Object.entries(store.get('race'))) { const day = b[0] === 'd', n = +b.slice(1); if (n >= (day ? today() : +ONLINE.week().slice(1))) continue; await add(b, m, day ? n === today() - 1 ? 'Livello di ieri' : 'Livello del giorno ' + n : 'Solitario della settimana', day ? PREMI.d : PREMI.w); const q = store.get('race'); delete q[b]; store.set('race', q); }
+    const old = store.get('mese'); if (!old) store.set('mese', { m: mese() }); else if (mese() > old.m) { const sent = store.get('sent') || {}; for (const [b, t] of [['all', 'Solitario di sempre, premio del mese'], ['imp', 'L’Impossibile, premio del mese']]) if (sent[b] && !old[b]) { await add(b, sent[b], t, PREMI.m); old[b] = 1; store.set('mese', old); } store.set('mese', { m: mese() }); }
+  } catch {} finally { paying = false; } dot2(); treats(true);
+}
+function stakes() { // cosa c'e' in palio e quando si chiude
+  const n = new Date(), P = board === 'd' ? PREMI.d : board === 'w' ? PREMI.w : PREMI.m, end = board === 'd' ? new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) : board === 'w' ? (Math.floor((n - 345600000) / 604800000) + 1) * 604800000 + 345600000 : new Date(n.getFullYear(), n.getMonth() + 1, 1), h = Math.ceil((end - n) / 36e5);
+  $('tW').textContent = (board === 'd' ? 'Premi di oggi' : board === 'w' ? 'Premi della settimana' : 'Premi del mese') + ', tra ' + (h > 48 ? Math.ceil(h / 24) + ' giorni' : h === 1 ? 'un’ora' : h + ' ore');
+  $('tP').replaceChildren(...P.map((x, i) => { const e = document.createElement('div'); e.innerHTML = '<small>' + ['1°', '2° e 3°', '4°-10°', 'Tutti'][i] + '</small><b>' + x[1] + '</b>' + (x[2] ? COFFIN(x[2]) : '<small>anime</small>'); if (x[2]) e.title = BNOME[x[2]]; return e; }));
+}
+
 // ---------- Armadio ----------
 let tab = 's', pv = null, stP = [], cards = [], gift = null, giftT = 0;
 const RC = ['#d9a98c', '#4aa0ff', '#a45cff', '#ffb400', '#ff3f8e', '#35bf86'];
@@ -303,7 +395,7 @@ function badge() {
   const lv = level(), next = PASS[lv.l]; const nw = lv.l + me.q.length > me.seen; $('bArm').classList.toggle('nu', nw); $('bArm').setAttribute('aria-label', nw ? 'Armadio, ci sono novità' : 'Armadio');
   $('hL').textContent = 'Livello ' + lv.l; $('hF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
   ads = [...(next ? [next] : []), ...PASS.filter((a, i) => i > lv.l && i >= 35).sort(() => Math.random() - .5)]; if (!ads.length) ads = PASS.slice(35); adN = -1; adT = 0;
-  impBadge(); $('bPass').setAttribute('aria-label', 'Pass, livello ' + lv.l + (next ? '. Prossimo premio: ' + SETS[next[0]][next[1]].n : ', completato'));
+  impBadge(); dot2(); $('bPass').setAttribute('aria-label', 'Pass, livello ' + lv.l + (next ? '. Prossimo premio: ' + SETS[next[0]][next[1]].n : ', completato'));
 }
 const adP = [];
 function posters() { // i due tasti vivi della schermata iniziale
@@ -330,19 +422,19 @@ const missing = j => { let x = -me.xp; for (let i = 0; i <= j; i++) x += cost(i)
 function caption() {
   const a = pv, el = $('aP'); if (!a) { el.textContent = 'Tocca un oggetto per provarlo.'; $('aC').style.background = RC[0]; $('aC').hidden = true; return; }
   const it = SETS[a.k][a.i], ok = owns(a.k, a.i), l = a.i ? passAt(a.k, a.i) : -1, t = a.i ? rarity(a.k, a.i) : 0;
-  el.textContent = it.n + (ok ? (me[a.k] === a.i ? ', in uso' : '') : it.q ? '. ' + it.d : '. Livello ' + (l + 1) + ', mancano ' + missing(l) + ' anime'); $('aC').hidden = !a.i; $('aC').textContent = RARE[t]; $('aC').style.background = RC[t];
+  el.textContent = it.n + (ok ? (me[a.k] === a.i ? ', in uso' : '') : it.q ? '. ' + it.d : '. Livello ' + (l + 1) + ', mancano ' + missing(l) + ' anime') + (l >= 0 && !it.q ? '.' + extra(l) : ''); $('aC').hidden = !a.i; $('aC').textContent = RARE[t]; $('aC').style.background = RC[t];
 }
-function card(k, i, sub, on, cls, c0) { // una scheda oggetto, uguale nel pass e nell'armadio
+function card(k, i, sub, on, cls, xt) { // una scheda oggetto, uguale nel pass e nell'armadio
   const t = i ? rarity(k, i) : 0, b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), l = document.createElement('i'), s = document.createElement('span');
   b.className = (t >= 3 && t < 5 ? 'gold ' : '') + cls; b.style.setProperty('--c', RC[t]); n.textContent = SETS[k][i].n; l.textContent = i ? RARE[t] : ''; s.textContent = sub;
-  c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, l, s); b.setAttribute('aria-pressed', on); return b;
+  c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, l, s); if (xt) b.append(xt); b.setAttribute('aria-pressed', on); return b;
 }
 function closet(keep) { // il pass: la strada dei premi
   const lv = level(), G = $('aG'), pos = G.scrollLeft; cards = [];
   $('aL').textContent = lv.need ? 'Livello ' + lv.l + ' di ' + PASS.length + '. Prossimo premio tra ' + (lv.need - lv.x) + ' anime' : 'Pass completato. Hai tutto.';
   $('aF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
   G.replaceChildren(...PASS.map(([k, i], j) => {
-    const ok = owns(k, i), on = me[k] === i && ok, b = card(k, i, on ? 'In uso' : ok ? 'Tuo' : 'Livello ' + (j + 1), on, (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''));
+    const ok = owns(k, i), on = me[k] === i && ok, b = card(k, i, on ? 'In uso' : ok ? 'Tuo' : 'Livello ' + (j + 1), on, (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''), bonus(j));
     b.onclick = () => { pv = { k, i }; stP.length = 0; if (ok) { me[k] = on ? 0 : i; saveMe(); } tone(ok ? 520 : 330, .1, 'triangle', .1, ok ? 700 : 300); closet(true); G.children[j].focus({ preventScroll: true }); }; return b;
   }));
   G.scrollLeft = keep ? pos : Math.max(0, (Math.min(lv.l, PASS.length - 1) - .8) * 112);
@@ -369,7 +461,7 @@ function locker(keep) {
   G.className = shut ? 'deck small' : 'deck'; G.replaceChildren(...kids); G.scrollLeft = keep ? pos : 0;
   if (!keep && !shut) { const e = G.querySelector('[aria-pressed=true]'); if (e) G.scrollLeft = e.offsetLeft - G.clientWidth / 2 + 56; }
 }
-function wardrobe() { audio(); mode = 'menu'; pv = null; shut = false; stP.length = spark.length = 0; nu = me.nu || []; me.nu = []; me.seen = level().l + me.q.length; saveMe(); if (nu.length) tab = nu[nu.length - 1][0]; show('pArm'); locker(); }
+function wardrobe() { audio(); mode = 'menu'; pv = null; shut = false; stP.length = spark.length = 0; nu = me.nu || []; me.nu = []; me.seen = level().l + me.q.length; saveMe(); if (nu.length) tab = nu[nu.length - 1][0]; show('pArm'); $('aCard').classList.toggle('nu', cardsMine() > (me.cseen || 0)); locker(); }
 function road(f) { audio(); mode = 'menu'; came = f; pv = null; stP.length = 0; show('pRoad'); closet(); }
 $('bArm').onclick = wardrobe; $('bPass').onclick = () => road(null); $('vArm').onclick = wardrobe; $('vNo').onclick = () => came ? wardrobe() : home();
 $('kV').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; pv = null; shut = false; stP.length = 0; return locker(); } if (e.target === $('kS')) { hop('s', cur('s')); sfx('jump', 'cimitero'); } };
@@ -386,13 +478,14 @@ function showcase() { // un fotogramma delle vetrine aperte
     } else { const tier = pv && pv.i ? rarity(pv.k, pv.i) : 0; podium(c, w, h, 1.75, { look: lk, parts: stP, run: true, floor: true, rays: tier > 1, tier, foot: .84 }); }
     if (!calm) { const G = $(arm ? 'kG' : 'aG'), a = G.scrollLeft - 110, b = a + G.clientWidth + 220; for (const q of cards) { const e = q.parentNode; if (e.parentNode !== G || e.offsetLeft > a && e.offsetLeft < b) paint(q); } }
   }
+  if (!$('pDono').hidden && don) donoShow();
   if (!$('pImp').hidden) { const c = $('xS'); podium(c, c.clientWidth, c.clientHeight, 1.75, { look: { s: 18, h: 0 }, run: true, floor: true, rays: true, tier: 4, foot: .84 }); }
   if (gift) { const c = $('gS'), lk = worn(); if (gift.k !== 't') lk[gift.k] = gift.i; puffs(stP, gift.k === 't' ? gift.i : 0); const k = calm ? 1 : Math.min(1, ++giftT / 26), pop = k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 9) : 1; podium(c, c.clientWidth, c.clientHeight, 2.5 * Math.max(.05, pop), { look: lk, parts: stP, run: true, floor: true, rays: true, tier: rarity(gift.k, gift.i), foot: .8 }); }
   else if (gifts.length && performance.now() > giftAt && !['play', 'parade', 'imp'].includes(mode) && !(im && !im.over) && !(co && co.roll)) unwrap();
 }
 function unwrap() {
-  gift = gifts.shift() || null; $('gift').hidden = !gift; if (!gift) return; giftT = 0; stP.length = 0; const t = rarity(gift.k, gift.i), it = SETS[gift.k][gift.i];
-  $('gift').style.setProperty('--c', RC[t]); $('gR').textContent = RARE[t]; $('gN').textContent = it.n; $('gD').textContent = it.q ? it.d + '.' : 'Premio del livello ' + (passAt(gift.k, gift.i) + 1) + ' del pass.';
+  gift = gifts.shift() || null; $('gift').hidden = !gift; if (!gift) return treats(); giftT = 0; stP.length = 0; const t = rarity(gift.k, gift.i), it = SETS[gift.k][gift.i];
+  $('gift').style.setProperty('--c', RC[t]); $('gR').textContent = RARE[t]; $('gN').textContent = it.n; $('gD').textContent = gift.m ? 'Era chiuso in una bara misteriosa.' : it.q ? it.d + '.' : 'Premio del livello ' + (passAt(gift.k, gift.i) + 1) + ' del pass.' + extra(passAt(gift.k, gift.i)); if (it.q === 'imp') $('gD').textContent += ' E per la tua scheda: banner, foto e frase.';
   [0, 4, 7, 12, 16, 19, 24].slice(0, 3 + Math.min(4, t)).forEach((s, i) => tone(392 * 2 ** (s / 12), .3 + t * .08, 'triangle', .12, undefined, i * .09)); if (t >= 3 && navigator.vibrate) try { navigator.vibrate([30, 40, 90]); } catch {}
   $('gOk').focus({ preventScroll: true });
 }
@@ -407,13 +500,13 @@ const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd]
 const setSnd = v => { snd = v; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 $('snd').onclick = () => setSnd((snd + 1) % 3);
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pSet: 'oBk', pImp: 'xNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pSet: 'oBk', pImp: 'xNo', pDono: 'yNo', pCarta: 'qNo', pRoom: 'rNo' };
 function goBack() {
   if (gift) return unwrap();
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'imp') return impPause(); if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon', 'pSet', 'pImp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon', 'pSet', 'pImp', 'pDono', 'pCarta']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {
@@ -422,7 +515,7 @@ if (window.top === window.self) try {
 } catch {}
 let paused = '';
 function pause() { if (mode !== 'play') return; paused = mode; mode = 'menu'; if (mus) mus.volume(snd ? 0 : .25); $('mInfo').textContent = lone ? 'Solitario: ' + metres() + ' metri, record ' + best1 + '. Se esci adesso, contano lo stesso.' : 'Morto per te, ' + title(L.id) + '. ' + (C.length === 1 ? '1 morto' : C.length + ' morti') + ' finora, minimo possibile ' + L.toll + '.' + (group ? '' : L.id < 10000 ? ' Se esci, i caduti restano dove sono.' : ' Se esci, la prossima volta ne trovi uno nuovo.'); show('pMenu'); }
-document.addEventListener('visibilitychange', () => { if (co) coVisible(); if (document.hidden) { if (mode === 'play') pause(); if (mode === 'imp') impPause(); if (ac) ac.suspend().catch(() => {}); } else if (ac) audio(); });
+document.addEventListener('visibilitychange', () => { if (co) coVisible(); if (document.hidden) { if (mode === 'play') pause(); if (mode === 'imp') impPause(); if (ac) ac.suspend().catch(() => {}); } else { if (ac) audio(); if (mode === 'home' && canOpen()) { dot2(); treats(true); checkIn(); } } });
 
 function press() { audio(); if (mode === 'duo') return coPress(1); if (mode === 'imp') { im.hold = im.tap = true; return; } if (mode === 'dead' && wait <= 0 && !group) { if (lone) return alone(); life(freshName()); return; } if (mode === 'play') hold = tap = true; if (mode === 'parade' && parade > 40) parade = 1e9; }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
@@ -660,8 +753,8 @@ const impSend = () => { if (ONLINE.on && store.get('chi')) enroll().then(ok => o
 function impDie() {
   const s = im.s, k = impPct(s), o = im.o; im.end = 1; im.hold = false; shake = calm ? 0 : 13; burst(s.x, s.y, '#ffe03d', 26, 8); burst(s.x, s.y, '#fff6ee', 14, 6); tone(300, .3, 'sawtooth', .1, 45); tone(80, .25, 'square', .1, 30, .04); if (mus) mus.sink(); if (navigator.vibrate) try { navigator.vibrate(50); } catch {}
   im.why = pick(BEFFE.filter(b => b !== o.t)); o.t = im.why; im.soul = { x: s.x, y: s.y };
-  if (!im.train) { const bm = Math.min(999, Math.floor(s.x / IMP.L.len * 1000)), far = bm > Math.max(o.bm || 0, o.b * 10); im.top = k > o.b; o.b = Math.max(o.b, k); if (far) o.bm = bm; im.far = far; me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
-  store.set('imp', o); if (im.far) impSend();
+  if (!im.train) { im.top = k > o.b; o.b = Math.max(o.b, k); if (im.top) o.a = o.n; me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
+  store.set('imp', o); if (im.top) impSend();
 }
 function impWin() {
   const o = im.o, t = im.train; if (!t) { const first = !o.w; o.b = 100; if (first) o.w = o.n; store.set('imp', o); gained = 0; quest('imp'); playedToday(); earn(first ? 300 : 50); saveMe(); flushNews(); if (first) impSend(); }
@@ -905,6 +998,6 @@ $('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(f
 $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
 APP.onchange(appBtns); appBtns();
 
-addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && store.get('dopo')) { invent(); record(); } if (!coLink() && !store.get('chi')) askName(home); else checkIn(); requestAnimationFrame(frame);
-window.__t = { get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn, flushNews, missions, bump };
+addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && store.get('dopo')) { invent(); record(); } if (!coLink() && !store.get('chi')) askName(home); else { checkIn(); treats(true); } requestAnimationFrame(frame);
+window.__t = { get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, payday, treats, open1: t => open1(t), level, earn, flushNews, missions, bump };
 }

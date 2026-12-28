@@ -1,7 +1,8 @@
 // Pass, armadio, missioni e presentazione dei premi.
-process.on('unhandledRejection',x=>{console.log('NO  CRASH',x.message.slice(0,200));process.exit(1)});const {chromium,devices}=require('playwright');(async()=>{const O=process.argv[2]||'/tmp',b=await chromium.launch(),e=[];let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n)};
+process.on('unhandledRejection',x=>{console.log('NO  CRASH',x.message.slice(0,200));process.exit(1)});const DONO=c=>c.addInitScript(()=>{localStorage['mpt.acc']=localStorage['mpt.acc']||'{"d":100000,"n":1}'}).then(()=>c); // premio di oggi gia' ritirato
+const {chromium,devices}=require('playwright');(async()=>{const O=process.argv[2]||'/tmp',b=await chromium.launch(),e=[];let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n)};
 const U='file://'+__dirname+'/'+(require('fs').existsSync(__dirname+'/dist')?'dist':'..')+'/index.html';
-const open=async(o,me)=>{const c=await b.newContext(o),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',x=>{e.push(x.message);if(e.length<3)console.log(x.stack)});await p.addInitScript(m=>{if(!localStorage['mpt.dopo']){localStorage['mpt.dopo']='1';if(m)localStorage['mpt.me']=JSON.stringify(m)}},me);await p.goto(U);await p.waitForTimeout(250);return p};
+const open=async(o,me)=>{const c=await DONO(await b.newContext(o)),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',x=>{e.push(x.message);if(e.length<3)console.log(x.stack)});await p.addInitScript(m=>{if(!localStorage['mpt.dopo']){localStorage['mpt.dopo']='1';if(m)localStorage['mpt.me']=JSON.stringify(m)}},me);await p.goto(U);await p.waitForTimeout(250);return p};
 const p=await open(devices['iPhone 13'],{xp:2320,s:9,h:2,t:3,q:['min'],dead:5,modi:[],day:0,streak:0,seen:0});
 ok('chi aveva finito il vecchio pass riparte da 20',await p.evaluate(()=>__t.level().l===20&&__t.level().need===200));
 await p.screenshot({path:O+'/p_home.png'});await p.tap('#bPass');await p.waitForTimeout(500);await p.screenshot({path:O+'/p_pass.png'});
