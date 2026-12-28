@@ -11,7 +11,7 @@
           ".write": "auth != null && root.child('rooms/' + $c + '/h').exists() && ((auth.uid === $u) || (root.child('rooms/' + $c + '/h').val() === auth.uid && !newData.exists()))",
           ".validate": "newData.hasChildren(['n'])",
           "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
-          "k": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100" },
+          "k": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000" },
           "$x": { ".validate": false } } },
         "m": { "$u": {
           ".write": "auth != null && auth.uid === $u && root.child('rooms/' + $c + '/p/' + $u).exists()",
