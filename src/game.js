@@ -856,7 +856,7 @@ function coRoom() { // pannello della stanza
   const sig = JSON.stringify([m, in4.length, co.lv, h, win && win.falls, co.ph]); if (sig === co.sig && !$('pRoom').hidden) return; co.sig = sig; // non ridisegnare i pulsanti sotto il dito
   $('rT').textContent = win ? (win.falls ? 'Passati!' : 'Perfetti!') : 'Stanza';
   const best = win && win.save.some(Boolean) ? win.save.indexOf(Math.max(...win.save)) : -1;
-  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
+  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : co.ph === 'watch' ? 'Stanno giocando. Entri al prossimo livello.' : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
   $('rP').hidden = !$('rP').textContent; $('rC').textContent = co.room.code; $('rC').hidden = !!win; $('rShare').textContent = win ? 'Vantatevi in chat' : 'Invita gli amici';
   $('rL').replaceChildren(...m.map((x, i) => { const l = document.createElement('li'), d = document.createElement('i'), s = document.createElement('small'); d.style.background = COL[i] || '#ccc'; s.textContent = !coHere(x.u) ? 'si sta collegando' : x.u === co.me ? 'tu' : x.u === h ? 'ospita' : ''; l.append(d, x.n, s); return l; }));
   const top = duoOpen(); $('rV').replaceChildren(...DUO.LEVELS.map((v, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = v.n; b.setAttribute('aria-label', 'Livello ' + (i + 1) + ', ' + v.n); b.setAttribute('aria-pressed', i === co.lv); b.disabled = !co.host || i > top; b.onclick = () => { co.lv = i; coSend(); coRoom(); }; return b; }));
@@ -873,8 +873,9 @@ $('rShare').onclick = async e => {
 function coLink() { const c = new URLSearchParams(location.search).get('stanza'); if (c === null) return false; try { history.replaceState(history.state, '', location.pathname); } catch {} if (!ONLINE.rt || !NET.valid(c.toUpperCase())) return false; coOpen(c.toUpperCase()); return true; }
 $('rGo').onclick = () => { const line = co.room.members().filter(x => coHere(x.u)).slice(0, 4).map(x => [x.u, x.n, x.k]); if (line.length < 2) return; coStart(co.run + 1, co.lv, line); coSend(); };
 function coStart(run, lv, line) {
-  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1 }); co.done.clear(); parts = []; pops = []; shake = 0;
+  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1, ran: {} }); co.done.clear(); parts = []; pops = []; shake = 0;
   if (co.slot < 0) { co.ph = 'watch'; return coRoom(); }
+  if (gift) { gifts.unshift(gift); gift = null; $('gift').hidden = true; } // il regalo si guarda dopo, non sopra il livello
   co.roll = new DUO.Roll(l, co.host); co.deco = scenery({ segs: l.segs.map(s => ({ ...s, s: 0 })), acts: [{ x: 0, k: l.k }] }); const n = performance.now(); for (const a of line) co.seen[a[0]] = Math.max(co.seen[a[0]] || 0, n - 1000); co.away = {};
   hidePanels(); mode = 'duo'; $('home').hidden = true; $('hud').hidden = false; $('marks').replaceChildren(); $('n').textContent = cad(0); audio(); if (mus) { mus.world(l.k); mus.level = 2; mus.volume(snd ? 0 : 1); mus.rise(); }
 }
@@ -884,16 +885,17 @@ function coEnd(res) { // fine del livello, o ritorno alla stanza
   mode = 'menu'; show('pRoom'); coRoom();
 }
 function coSend() {
-  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
+  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, q: co.q = Math.max((co.q || 0) + 1, Date.now()), e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
   if (co.host) { d.ph = co.ph; d.lv = co.lv; if (co.res) d.w = co.res; if (R) { d.line = co.line; d.t = co.cur; d.pz = co.msg; d.in = co.line.map((_, i) => R.recent(i)); const T = R.t - LATE; if (T > 0) d.s = [T, R.snap(T)]; } }
   else if (R) d.in = R.recent(co.slot);
   co.room.send(d);
 }
 function coMsg(u, d) {
-  if (!co) return; const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
+  if (!co) return; const last = co.last || (co.last = {}); if (d.q) { if (d.q <= last[u]) return; last[u] = d.q; } // doppio, o superato da uno piu' recente
+  const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
   if (Array.isArray(e)) { lag = Math.max(0, n - e[0] - e[1]) / 2; } if (first && co.ph !== 'play') coRoom();
   const R = co.roll;
-  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
+  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { co.ran[u] = n; const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
   if (d.ph === 'play' && Array.isArray(d.line) && d.line.length > 1 && d.line.length < 5 && DUO.LEVELS[d.lv]) {
     if (d.r !== co.run || co.ph === 'lobby') coStart(d.r, d.lv, d.line); if (!co.roll) return; const Q = co.roll;
     if (Array.isArray(d.in)) d.in.forEach((a, i) => { if (i !== co.slot && Q.inp[i] && Array.isArray(a)) Q.add(i, a); });
@@ -909,15 +911,16 @@ function coPress(v) {
 }
 const coPause = () => { mode = 'menu'; coPress(0); $('mInfo').textContent = 'Il gioco è fermo per tutta la cordata.'; $('mRe').hidden = true; show('pMenu'); if (mus) mus.volume(snd ? 0 : .25); coSend(); };
 const coResume = () => { $('mRe').hidden = false; hidePanels(); mode = 'duo'; if (mus) mus.volume(snd ? 0 : 1); coSend(); };
-function coVisible() { const n = performance.now(); if (!document.hidden) for (const u in co.seen) co.seen[u] = n; coPress(0); coSend(); }
+function coVisible() { const n = performance.now(); if (!document.hidden) { for (const u in co.seen) co.seen[u] = n; co.dials = 0; co.dialed = -1e9; co.room.wake(); } coPress(0); coSend(); }
 function coFrame(dt) {
   const n = performance.now(), R = co.roll, room = co.room, h = room.tree?.h;
   if (!co.host && h && !room.direct(h) && n - co.dialed > 20000 && (co.dials = co.dials || 0) < 6) { co.dialed = n; co.dials++; room.dial(); }
   if (co.hush && n - co.sent > 25 || n - co.sent > (R ? room.slow ? 400 : 66 : room.slow ? 2500 : 1000)) { co.hush = 0; coSend(); if (!R && n - (co.drawn || 0) > 2000) { co.drawn = n; coRoom(); } }
+  room.watch(h && (co.host ? room.members().some(m => m.u !== co.me && n - (co.seen[m.u] || 0) > 5000) : n - (co.seen[h] || 0) > 5000)); room.rejoin();
   if (!R) return; co.fx = (co.fx || 0) + dt * .06; while (co.fx >= 1) { co.fx--; fxTick(); }
   if (co.host) {
     const stay = co.line.filter(a => room.tree?.p?.[a[0]]); if (stay.length < co.line.length) { coEnd(null); coSend(); $('rP').hidden = false; $('rP').textContent = 'Qualcuno ha lasciato la corda. Si ricomincia dalla stanza.'; return; }
-    const w = co.line.find(a => a[0] !== co.me && n - co.seen[a[0]] > 2500), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
+    const w = co.line.find(a => a[0] !== co.me && (n - co.seen[a[0]] > 2500 || co.cur > -120 && n - (co.ran[a[0]] || 0) > 2500)), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
     if (w && n - co.seen[w[0]] > FAR) return room.kick(w[0]); if (!co.msg) co.cur += dt * .06;
   } else {
     const q = n - co.seen[h]; if (q > FAR) return coBye('Il collegamento si è perso.'); if (q > 2500) co.msg = 'Aspettiamo ' + (co.line.find(a => a[0] === h) || ['', 'la rete'])[1];
@@ -999,5 +1002,5 @@ $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathn
 APP.onchange(appBtns); appBtns();
 
 addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && store.get('dopo')) { invent(); record(); } if (!coLink() && !store.get('chi')) askName(home); else { checkIn(); treats(true); } requestAnimationFrame(frame);
-window.__t = { get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, payday, treats, open1: t => open1(t), level, earn, flushNews, missions, bump };
+window.__t = { gift(k, i) { gifts.push({ k, i }); giftAt = 0; }, get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, payday, treats, open1: t => open1(t), level, earn, flushNews, missions, bump };
 }

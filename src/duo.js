@@ -100,14 +100,14 @@ const DUO = (() => {
         if (pit ? p.y > a.y + 12 : dist(i, j) > L.R - 4 && a.y < p.y - 20) { p.haul = j; p.back = p.x > a.x ? 110 : 0; p.vy = 0; p.g = false; p.on = -1; ev.push(['haul', i, pit]); if (pit) s.save[j]++; break; } } }
     const pulls = i => P.some((p, k) => k !== i && p.haul === i);
     // appesi in catena: finche' in cordata c'e' un appiglio nessuno precipita
-    const held = new Set(); for (let i = 0; i < N; i++) if (firm(i) || P[i].haul >= 0) held.add(i); for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) if (!held.has(i) && inPit(i) && links(N, i).some(j => held.has(j))) held.add(i);
+    const held = new Set(), by = {}; for (let i = 0; i < N; i++) if (firm(i) || P[i].haul >= 0) held.add(i); for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) if (!held.has(i) && inPit(i)) { const j = links(N, i).find(j => held.has(j)); if (j !== undefined) { held.add(i); by[i] = j; } } // by: chi mi tiene, dalla parte dell'appiglio
     const depth = i => { let d = 0, k = i; while (P[k].on >= 0 && d < N) { k = P[k].on; d++; } return d; };
     const order = [...Array(N).keys()].map(i => [depth(i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[1]); // chi porta si muove prima
     for (const i of order) {
       const p = P[i], h = !!hold[i]; if (h && !p.held) p.buf = 7; p.held = h;
       if (p.haul >= 0) {
-        const a = P[p.haul]; p.wall = false; const tx = p.back ? a.x + 14 : a.x - 20;
-        if (p.y > a.y - 34 && Math.abs(p.x - tx) > 5) p.y = Math.max(a.y - 34, p.y - 5);
+        const a = P[p.haul]; p.wall = false; /* prima su, poi di lato: mollarlo in basso lo lascerebbe dentro la roccia */ const tx = p.back ? a.x + 14 : a.x - 20;
+        if (p.y > a.y - 34) p.y = Math.max(a.y - 34, p.y - 5);
         else { p.x += Math.max(-4.5, Math.min(4.5, tx - p.x)); if (Math.abs(p.x - tx) < 5) { if (!ground(L, p.x, i)) p.x = a.x; p.haul = -1; p.free = true; p.vy = 0; p.ly = a.y; } }
         continue;
       }
@@ -121,7 +121,7 @@ const DUO = (() => {
       let v = V, ah = -1; for (let j = 0; j < N; j++) if (j !== i && P[j].haul < 0 && (P[j].x > p.x || P[j].x === p.x && j < i) && (ah < 0 || P[j].x < P[ah].x)) ah = j; // chi ho subito davanti
       if (p.on >= 0) v = P[p.on].vx;
       else {
-        if (ah >= 0) { const a = P[ah], gap = a.x - p.x; if (gap > GAP + 12) v = V * 1.14; if (p.g && a.g && a.on < 0 && Math.abs(a.y - p.y) < 2 && gap < 24) v = a.vx < .1 ? 0 : Math.min(V * .45, Math.max(0, a.vx)); if (a.vx < 0 && gap < 40 && p.g && ground(L, p.x - 14, i)) v = a.vx; }
+        if (ah >= 0) { const a = P[ah], gap = a.x - p.x; if (gap > GAP + 12) v = V * 1.14; if (p.g && a.g && a.on < 0 && Math.abs(a.y - p.y) < 2 && gap < 24) v = a.vx < .1 ? 0 : Math.min(V * .45, Math.max(0, a.vx)); if (a.vx < 0 && gap < 40 && p.g) { const f = ground(L, p.x - 14, i); if (f && f.y <= p.y + 1 && f.y >= p.y - 1) v = a.vx; } } // si arretra solo sul piano, mai dentro una parete
         for (const j of links(N, i)) if (P[j].x < p.x && dist(i, j) >= L.R) v = 0; // corda tesa: aspetta
       }
       if (inPit(i)) v = 0;
@@ -139,7 +139,8 @@ const DUO = (() => {
         if (on < 0) for (const z of L.pads) if (p.x > z.a && p.x < z.b && p.y === z.y) { p.vy = -15.5; p.g = false; p.cut = true; ev.push(['pad', i]); } }
       else { p.g = false; p.on = -1; if (was && p.vy >= 0) p.co = 5; }
       p.y = ny;
-      if (inPit(i)) { if (held.has(i)) { const m = Math.max(...links(N, i).filter(j => held.has(j)).map(j => P[j].y)) + 95; if (p.y > m) { p.y = m; p.vy = 0; } } else if (p.y > p.ly + 420) dead = { c: 'fosso', i }; }
+      if (inPit(i)) { if (held.has(i)) { const m = by[i] === undefined ? p.y : P[by[i]].y + 95; if (p.y > m) { p.y = m; p.vy = 0; } } else if (p.y > p.ly + 420) dead = { c: 'fosso', i }; }
+      else if (!p.g && p.y > p.ly + 420) dead = { c: 'fosso', i }; // rete di sicurezza: nessuno cade per sempre
       for (const z of L.spikes) if (p.g && p.on < 0 && p.y === z.y && p.x > z.a && p.x < z.b) dead = { c: 'spine', i };
       for (const z of L.ceils) if (p.x + 7 > z.a && p.x - 7 < z.b && p.y - H < z.y + 12) dead = { c: 'soffitto', i };
       const hit = (x, y, r) => (p.x - x) ** 2 + (p.y - 14 - y) ** 2 < (r + 8) ** 2;
@@ -159,11 +160,11 @@ const DUO = (() => {
   // e il gioco ricalcola da li'. Chi ospita manda ogni tanto lo stato definitivo, che corregge ogni differenza.
   const KEEP = 180;
   class Roll {
-    constructor(L, boss = false) { this.boss = boss; this.seen = Array.from({ length: L.N }, () => new Map()); this.L = L; this.s = start(L); this.t = 0; this.h = new Map([[0, copy(this.s)]]); this.inp = Array.from({ length: L.N }, () => [[-1, 0]]); this.dirty = Infinity; this.floor = 0; }
+    constructor(L, boss = false) { this.boss = boss; this.push = {}; this.seen = Array.from({ length: L.N }, () => new Map()); this.L = L; this.s = start(L); this.t = 0; this.h = new Map([[0, copy(this.s)]]); this.inp = Array.from({ length: L.N }, () => [[-1, 0]]); this.dirty = Infinity; this.floor = 0; }
     at(i, t) { const a = this.inp[i]; for (let k = a.length - 1; k >= 0; k--) if (a[k][0] <= t) return a[k][1]; return 0; }
     // eventi [istante, premuto]. Chi ospita sposta avanti quelli arrivati oltre `min`, cosi' cio' che ha gia' dichiarato definitivo non cambia.
     add(i, evs, min = this.floor) {
-      const a = this.inp[i], seen = this.seen[i]; for (const e of evs) { let [t, v] = e; if (!Number.isInteger(t) || t < 0 || seen.get(t) === v) continue; seen.set(t, v); if (this.boss && t <= min) t = min + 1;
+      const a = this.inp[i], seen = this.seen[i]; for (const e of evs) { let [t, v] = e; if (!Number.isInteger(t) || t < 0 || seen.get(t) === v) continue; seen.set(t, v); const w = this.push[i] ?? -9; if (this.boss && (t <= min || t <= w)) this.push[i] = t = Math.max(min + 1, w + 6); // in ritardo: prima si preme, poi si lascia, mai nello stesso istante
         const k = a.findIndex(x => x[0] === t); if (k >= 0) a[k][1] = v; else { a.push([t, v]); a.sort((x, y) => x[0] - y[0]); } if (t <= this.t) this.dirty = Math.min(this.dirty, Math.max(t, this.floor + 1)); }
       while (a.length > 60 && a[1][0] < this.t - KEEP) a.shift(); if (seen.size > 300) for (const t of seen.keys()) if (t < this.t - 900) seen.delete(t);
     }

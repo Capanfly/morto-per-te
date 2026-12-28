@@ -736,14 +736,14 @@ const DUO = (() => {
         if (pit ? p.y > a.y + 12 : dist(i, j) > L.R - 4 && a.y < p.y - 20) { p.haul = j; p.back = p.x > a.x ? 110 : 0; p.vy = 0; p.g = false; p.on = -1; ev.push(['haul', i, pit]); if (pit) s.save[j]++; break; } } }
     const pulls = i => P.some((p, k) => k !== i && p.haul === i);
     // appesi in catena: finche' in cordata c'e' un appiglio nessuno precipita
-    const held = new Set(); for (let i = 0; i < N; i++) if (firm(i) || P[i].haul >= 0) held.add(i); for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) if (!held.has(i) && inPit(i) && links(N, i).some(j => held.has(j))) held.add(i);
+    const held = new Set(), by = {}; for (let i = 0; i < N; i++) if (firm(i) || P[i].haul >= 0) held.add(i); for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) if (!held.has(i) && inPit(i)) { const j = links(N, i).find(j => held.has(j)); if (j !== undefined) { held.add(i); by[i] = j; } } // by: chi mi tiene, dalla parte dell'appiglio
     const depth = i => { let d = 0, k = i; while (P[k].on >= 0 && d < N) { k = P[k].on; d++; } return d; };
     const order = [...Array(N).keys()].map(i => [depth(i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[1]); // chi porta si muove prima
     for (const i of order) {
       const p = P[i], h = !!hold[i]; if (h && !p.held) p.buf = 7; p.held = h;
       if (p.haul >= 0) {
-        const a = P[p.haul]; p.wall = false; const tx = p.back ? a.x + 14 : a.x - 20;
-        if (p.y > a.y - 34 && Math.abs(p.x - tx) > 5) p.y = Math.max(a.y - 34, p.y - 5);
+        const a = P[p.haul]; p.wall = false; /* prima su, poi di lato: mollarlo in basso lo lascerebbe dentro la roccia */ const tx = p.back ? a.x + 14 : a.x - 20;
+        if (p.y > a.y - 34) p.y = Math.max(a.y - 34, p.y - 5);
         else { p.x += Math.max(-4.5, Math.min(4.5, tx - p.x)); if (Math.abs(p.x - tx) < 5) { if (!ground(L, p.x, i)) p.x = a.x; p.haul = -1; p.free = true; p.vy = 0; p.ly = a.y; } }
         continue;
       }
@@ -757,7 +757,7 @@ const DUO = (() => {
       let v = V, ah = -1; for (let j = 0; j < N; j++) if (j !== i && P[j].haul < 0 && (P[j].x > p.x || P[j].x === p.x && j < i) && (ah < 0 || P[j].x < P[ah].x)) ah = j; // chi ho subito davanti
       if (p.on >= 0) v = P[p.on].vx;
       else {
-        if (ah >= 0) { const a = P[ah], gap = a.x - p.x; if (gap > GAP + 12) v = V * 1.14; if (p.g && a.g && a.on < 0 && Math.abs(a.y - p.y) < 2 && gap < 24) v = a.vx < .1 ? 0 : Math.min(V * .45, Math.max(0, a.vx)); if (a.vx < 0 && gap < 40 && p.g && ground(L, p.x - 14, i)) v = a.vx; }
+        if (ah >= 0) { const a = P[ah], gap = a.x - p.x; if (gap > GAP + 12) v = V * 1.14; if (p.g && a.g && a.on < 0 && Math.abs(a.y - p.y) < 2 && gap < 24) v = a.vx < .1 ? 0 : Math.min(V * .45, Math.max(0, a.vx)); if (a.vx < 0 && gap < 40 && p.g) { const f = ground(L, p.x - 14, i); if (f && f.y <= p.y + 1 && f.y >= p.y - 1) v = a.vx; } } // si arretra solo sul piano, mai dentro una parete
         for (const j of links(N, i)) if (P[j].x < p.x && dist(i, j) >= L.R) v = 0; // corda tesa: aspetta
       }
       if (inPit(i)) v = 0;
@@ -775,7 +775,8 @@ const DUO = (() => {
         if (on < 0) for (const z of L.pads) if (p.x > z.a && p.x < z.b && p.y === z.y) { p.vy = -15.5; p.g = false; p.cut = true; ev.push(['pad', i]); } }
       else { p.g = false; p.on = -1; if (was && p.vy >= 0) p.co = 5; }
       p.y = ny;
-      if (inPit(i)) { if (held.has(i)) { const m = Math.max(...links(N, i).filter(j => held.has(j)).map(j => P[j].y)) + 95; if (p.y > m) { p.y = m; p.vy = 0; } } else if (p.y > p.ly + 420) dead = { c: 'fosso', i }; }
+      if (inPit(i)) { if (held.has(i)) { const m = by[i] === undefined ? p.y : P[by[i]].y + 95; if (p.y > m) { p.y = m; p.vy = 0; } } else if (p.y > p.ly + 420) dead = { c: 'fosso', i }; }
+      else if (!p.g && p.y > p.ly + 420) dead = { c: 'fosso', i }; // rete di sicurezza: nessuno cade per sempre
       for (const z of L.spikes) if (p.g && p.on < 0 && p.y === z.y && p.x > z.a && p.x < z.b) dead = { c: 'spine', i };
       for (const z of L.ceils) if (p.x + 7 > z.a && p.x - 7 < z.b && p.y - H < z.y + 12) dead = { c: 'soffitto', i };
       const hit = (x, y, r) => (p.x - x) ** 2 + (p.y - 14 - y) ** 2 < (r + 8) ** 2;
@@ -795,11 +796,11 @@ const DUO = (() => {
   // e il gioco ricalcola da li'. Chi ospita manda ogni tanto lo stato definitivo, che corregge ogni differenza.
   const KEEP = 180;
   class Roll {
-    constructor(L, boss = false) { this.boss = boss; this.seen = Array.from({ length: L.N }, () => new Map()); this.L = L; this.s = start(L); this.t = 0; this.h = new Map([[0, copy(this.s)]]); this.inp = Array.from({ length: L.N }, () => [[-1, 0]]); this.dirty = Infinity; this.floor = 0; }
+    constructor(L, boss = false) { this.boss = boss; this.push = {}; this.seen = Array.from({ length: L.N }, () => new Map()); this.L = L; this.s = start(L); this.t = 0; this.h = new Map([[0, copy(this.s)]]); this.inp = Array.from({ length: L.N }, () => [[-1, 0]]); this.dirty = Infinity; this.floor = 0; }
     at(i, t) { const a = this.inp[i]; for (let k = a.length - 1; k >= 0; k--) if (a[k][0] <= t) return a[k][1]; return 0; }
     // eventi [istante, premuto]. Chi ospita sposta avanti quelli arrivati oltre `min`, cosi' cio' che ha gia' dichiarato definitivo non cambia.
     add(i, evs, min = this.floor) {
-      const a = this.inp[i], seen = this.seen[i]; for (const e of evs) { let [t, v] = e; if (!Number.isInteger(t) || t < 0 || seen.get(t) === v) continue; seen.set(t, v); if (this.boss && t <= min) t = min + 1;
+      const a = this.inp[i], seen = this.seen[i]; for (const e of evs) { let [t, v] = e; if (!Number.isInteger(t) || t < 0 || seen.get(t) === v) continue; seen.set(t, v); const w = this.push[i] ?? -9; if (this.boss && (t <= min || t <= w)) this.push[i] = t = Math.max(min + 1, w + 6); // in ritardo: prima si preme, poi si lascia, mai nello stesso istante
         const k = a.findIndex(x => x[0] === t); if (k >= 0) a[k][1] = v; else { a.push([t, v]); a.sort((x, y) => x[0] - y[0]); } if (t <= this.t) this.dirty = Math.min(this.dirty, Math.max(t, this.floor + 1)); }
       while (a.length > 60 && a[1][0] < this.t - KEEP) a.shift(); if (seen.size > 300) for (const t of seen.keys()) if (t < this.t - 900) seen.delete(t);
     }
@@ -826,30 +827,39 @@ const NET = (() => {
     try { const r = await fetch(await url(p), { method, signal: c.signal, body: body === undefined ? undefined : JSON.stringify(body), ...more }); if (r.status === 401) ONLINE.stale(); if (!r.ok) { const e = Error('http ' + r.status); e.status = r.status; throw e; } return await r.json().catch(() => null); } finally { clearTimeout(t); }
   }
   class Room {
-    constructor(code, host) { this.code = code; this.host = host; this.me = ONLINE.uid(); this.tree = null; this.peers = new Map(); this.onroom = this.onmsg = this.ongone = () => {}; this.dead = false; this.busy = false; this.next = null; this.lastPut = 0; }
-    async listen() {
-      if (this.dead) return; const es = this.es = new EventSource(await url(this.code)); if (this.dead) return es.close();
-      const on = (patch, e) => { const { path, data } = JSON.parse(e.data), k = path.split('/').filter(Boolean); if (patch) for (const [a, v] of Object.entries(data)) this.put([...k, ...a.split('/')], v); else this.put(k, data); };
+    constructor(code, host) { this.code = code; this.host = host; this.me = ONLINE.uid(); this.tree = null; this.peers = new Map(); this.onroom = this.onmsg = this.ongone = () => {}; this.dead = false; this.busy = false; this.next = null; this.lastPut = 0; this.fresh = 0; this.gen = 0; this.fails = 0; this.back = 0; }
+    async listen() { // un solo flusso alla volta: se se ne apre un altro, il precedente si chiude
+      if (this.dead) return; const gen = ++this.gen; this.born = now(); let es; try { es = new EventSource(await url(this.code)); } catch { return this.retry(gen); } if (this.dead || gen !== this.gen) return es.close(); this.es?.close(); this.es = es; this.fresh = now();
+      const on = (patch, e) => { if (this.es !== es) return; this.fresh = now(); this.fails = 0; const { path, data } = JSON.parse(e.data), k = path.split('/').filter(Boolean); if (patch) for (const [a, v] of Object.entries(data)) this.put([...k, ...a.split('/')], v); else this.put(k, data); };
       es.addEventListener('put', e => on(false, e)); es.addEventListener('patch', e => on(true, e));
-      const again = () => { es.close(); if (this.es === es && !this.dead) { ONLINE.stale(); setTimeout(() => this.listen().catch(() => setTimeout(() => this.listen().catch(() => {}), 3000)), 800); } };
+      es.addEventListener('keep-alive', () => this.fresh = now()); const again = () => { es.close(); if (this.es === es && !this.dead) { ONLINE.stale(); this.retry(gen); } };
       es.addEventListener('cancel', again); es.addEventListener('auth_revoked', again); es.onerror = () => { if (es.readyState === 2) again(); };
     }
+    retry(gen) { setTimeout(() => { if (gen === this.gen) this.listen(); }, Math.min(8000, 800 * 1.6 ** this.fails++)); }
+    // Tornando da un'altra app il flusso puo' essere morto senza dirlo: lo si riapre. Il database si fa vivo ogni 30 secondi, oltre e' caduto.
+    wake() { if (!this.dead && now() - (this.born || 0) > 700) this.listen(); }
+    watch(quiet) { if (!this.dead && (now() - this.fresh > 45000 || quiet) && now() - (this.born || 0) > 6000) this.listen(); }
+    rejoin() { // chi ospita puo' averci tolto mentre eravamo assenti
+      if (this.host || this.dead || !this.tree?.h || this.tree.p?.[this.me] || !this.card || now() - this.back < 2500) return; this.back = now(); req('PUT', `${this.code}/p/${this.me}`, this.card).catch(() => {});
+    }
     put(k, v) {
-      if (this.dead) return; if (!k.length) { const had = this.tree; this.tree = v; if (!v) { if (had || !this.host) this.gone(); return; } for (const u in v.m || {}) this.msg(u, v.m[u]); for (const u in v.w || {}) this.wire(u, v.w[u]); return this.onroom(); }
+      if (this.dead) return; if (!k.length) { const had = this.tree; this.tree = v; if (!v) { if (had || !this.host) this.gone(); return; } for (const u in v.m || {}) this.msg(u, v.m[u]); for (const u in v.w || {}) this.wire(u, v.w[u]); this.rejoin(); return this.onroom(); }
       let o = this.tree || (this.tree = {}); for (const a of k.slice(0, -1)) o = o[a] && typeof o[a] === 'object' ? o[a] : (o[a] = {}); const z = k[k.length - 1]; if (v === null) delete o[z]; else o[z] = v;
       if (k[0] === 'h' && v === null) return this.gone();
       if (k[0] === 'm') { if (k[1]) this.msg(k[1], v); else for (const u in v || {}) this.msg(u, v[u]); }
       else if (k[0] === 'w') { if (k[1]) this.wire(k[1], this.tree.w[k[1]] || {}); else for (const u in v || {}) this.wire(u, v[u]); }
-      else { if (k[0] === 'p' && this.host) for (const u of this.peers.keys()) if (!this.tree.p?.[u]) this.drop(u); this.onroom(); }
+      else { if (k[0] === 'p' && this.host) for (const u of this.peers.keys()) if (!this.tree.p?.[u]) this.drop(u); this.rejoin(); this.onroom(); }
     }
     gone() { if (this.dead) return; this.close(false); this.ongone(); }
-    msg(u, s) { if (u === this.me || typeof s !== 'string' || (!this.host && u !== this.tree?.h)) return; let d; try { d = JSON.parse(s); } catch { return; } if (d && typeof d === 'object') this.onmsg(u, d); }
+    msg(u, s) { if (u === this.me || typeof s !== 'string' || (!this.host && u !== this.tree?.h)) return; let d; try { d = JSON.parse(s); } catch { return; } if (d && typeof d === 'object') { const a = this.peers.get(u); if (a && Array.isArray(d.dh)) a.heard = d.dh.includes(this.me); this.onmsg(u, d); } }
     members() { return Object.entries(this.tree?.p || {}).map(([u, a]) => ({ u, n: String(a.n || '?').slice(0, 14), k: a.k | 0 })); }
-    direct(u) { return this.peers.get(u)?.dc?.readyState === 'open'; }
+    // Diretto vuol dire che ci si sente davvero in tutti e due i versi, non solo che il canale risulta aperto.
+    direct(u) { const a = this.peers.get(u); return a?.dc?.readyState === 'open' && now() - (a.last || -1e9) < 3200 && a.heard !== false; }
+    hears() { return [...this.peers].filter(([, a]) => now() - (a.last || -1e9) < 3200).map(([u]) => u); }
     // --- collegamento diretto
     pc(u) { const c = new RTCPeerConnection({ iceServers: ONLINE.stun === false ? [] : [{ urls: 'stun:stun.l.google.com:19302' }] }), a = { c, dc: null }; this.drop(u); this.peers.set(u, a); return a; }
     drop(u) { const a = this.peers.get(u); if (a) { this.peers.delete(u); try { a.c.close(); } catch {} } }
-    chan(u, a, dc) { a.dc = dc; dc.onmessage = e => { if (typeof e.data === 'string' && e.data.length < 16000) this.msg(u, e.data); }; }
+    chan(u, a, dc) { a.dc = dc; dc.onmessage = e => { if (typeof e.data === 'string' && e.data.length < 16000) { a.last = now(); this.msg(u, e.data); } }; }
     async gather(c) { if (c.iceGatheringState !== 'complete') await new Promise(r => { const t = setTimeout(r, 1800); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); }); return c.localDescription.sdp; }
     async dial() { // ospite -> chi ha creato la stanza
       if (!window.RTCPeerConnection || this.host || this.dead) return; const h = this.tree?.h; if (!h) return;
@@ -863,8 +873,8 @@ const NET = (() => {
     }
     // --- invio: sempre l'ultimo messaggio, che contiene anche cio' che potrebbe essersi perso
     send(d) {
-      if (this.dead) return; const s = JSON.stringify(d); let relay = false;
-      for (const u of this.host ? this.members().map(m => m.u).filter(u => u !== this.me) : [this.tree?.h]) { const a = this.peers.get(u); if (a?.dc?.readyState === 'open') { try { a.dc.send(s); } catch { relay = true; } } else relay = true; }
+      if (this.dead) return; d.dh = this.hears(); const s = JSON.stringify(d); let relay = false;
+      for (const u of this.host ? this.members().map(m => m.u).filter(u => u !== this.me) : [this.tree?.h]) { const a = this.peers.get(u); if (a?.dc?.readyState === 'open') { try { a.dc.send(s); } catch { relay = true; } if (!this.direct(u)) relay = true; } else relay = true; }
       if (relay) this.relay(s);
     }
     get slow() { return this.host ? this.members().some(m => m.u !== this.me && !this.direct(m.u)) : !this.direct(this.tree?.h); }
@@ -887,8 +897,8 @@ const NET = (() => {
     }
   }
   async function join(code, name, hat) { // null = stanza inesistente
-    await ONLINE.token(); const h = await req('GET', code + '/h'); if (!h) return null; const r = new Room(code, h === ONLINE.uid());
-    await req('PUT', `${code}/p/${ONLINE.uid()}`, { n: name, k: hat }); await r.listen(); return r;
+    await ONLINE.token(); const h = await req('GET', code + '/h'); if (!h) return null; const r = new Room(code, h === ONLINE.uid()); r.card = { n: name, k: hat };
+    await req('PUT', `${code}/p/${ONLINE.uid()}`, r.card); await r.listen(); return r;
   }
   return { create, join, valid: c => /^[A-Z2-9]{5}$/.test(c) };
 })();
@@ -1912,7 +1922,7 @@ function coRoom() { // pannello della stanza
   const sig = JSON.stringify([m, in4.length, co.lv, h, win && win.falls, co.ph]); if (sig === co.sig && !$('pRoom').hidden) return; co.sig = sig; // non ridisegnare i pulsanti sotto il dito
   $('rT').textContent = win ? (win.falls ? 'Passati!' : 'Perfetti!') : 'Stanza';
   const best = win && win.save.some(Boolean) ? win.save.indexOf(Math.max(...win.save)) : -1;
-  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
+  $('rP').textContent = win ? '«' + DUO.LEVELS[win.lv].n + '» con ' + cad(win.falls) + '.' + (best >= 0 ? ' Più salvataggi: ' + win.line[best][1] + ', ' + win.save[best] + '.' : '') : co.ph === 'watch' ? 'Stanno giocando. Entri al prossimo livello.' : m.length > 4 ? 'La cordata è piena: giocano i primi quattro.' : m.length < 2 ? 'Manda l’invito. Si parte in due, tre o quattro.' : '';
   $('rP').hidden = !$('rP').textContent; $('rC').textContent = co.room.code; $('rC').hidden = !!win; $('rShare').textContent = win ? 'Vantatevi in chat' : 'Invita gli amici';
   $('rL').replaceChildren(...m.map((x, i) => { const l = document.createElement('li'), d = document.createElement('i'), s = document.createElement('small'); d.style.background = COL[i] || '#ccc'; s.textContent = !coHere(x.u) ? 'si sta collegando' : x.u === co.me ? 'tu' : x.u === h ? 'ospita' : ''; l.append(d, x.n, s); return l; }));
   const top = duoOpen(); $('rV').replaceChildren(...DUO.LEVELS.map((v, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = v.n; b.setAttribute('aria-label', 'Livello ' + (i + 1) + ', ' + v.n); b.setAttribute('aria-pressed', i === co.lv); b.disabled = !co.host || i > top; b.onclick = () => { co.lv = i; coSend(); coRoom(); }; return b; }));
@@ -1929,8 +1939,9 @@ $('rShare').onclick = async e => {
 function coLink() { const c = new URLSearchParams(location.search).get('stanza'); if (c === null) return false; try { history.replaceState(history.state, '', location.pathname); } catch {} if (!ONLINE.rt || !NET.valid(c.toUpperCase())) return false; coOpen(c.toUpperCase()); return true; }
 $('rGo').onclick = () => { const line = co.room.members().filter(x => coHere(x.u)).slice(0, 4).map(x => [x.u, x.n, x.k]); if (line.length < 2) return; coStart(co.run + 1, co.lv, line); coSend(); };
 function coStart(run, lv, line) {
-  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1 }); co.done.clear(); parts = []; pops = []; shake = 0;
+  const l = DUO.level(lv, line.length); Object.assign(co, { run, lv, line, ph: 'play', res: null, slot: line.findIndex(a => a[0] === co.me), cur: -170, prev: null, vis: line.map(() => ({ x: 0, y: 0 })), msg: '', rtt: co.rtt.slice(-3), said: 0, press: -1, ran: {} }); co.done.clear(); parts = []; pops = []; shake = 0;
   if (co.slot < 0) { co.ph = 'watch'; return coRoom(); }
+  if (gift) { gifts.unshift(gift); gift = null; $('gift').hidden = true; } // il regalo si guarda dopo, non sopra il livello
   co.roll = new DUO.Roll(l, co.host); co.deco = scenery({ segs: l.segs.map(s => ({ ...s, s: 0 })), acts: [{ x: 0, k: l.k }] }); const n = performance.now(); for (const a of line) co.seen[a[0]] = Math.max(co.seen[a[0]] || 0, n - 1000); co.away = {};
   hidePanels(); mode = 'duo'; $('home').hidden = true; $('hud').hidden = false; $('marks').replaceChildren(); $('n').textContent = cad(0); audio(); if (mus) { mus.world(l.k); mus.level = 2; mus.volume(snd ? 0 : 1); mus.rise(); }
 }
@@ -1940,16 +1951,17 @@ function coEnd(res) { // fine del livello, o ritorno alla stanza
   mode = 'menu'; show('pRoom'); coRoom();
 }
 function coSend() {
-  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
+  if (!co) return; const n = performance.now(), R = co.roll, e = {}; for (const u in co.echo) e[u] = [co.echo[u][0], n - co.echo[u][1]]; co.sent = n; const d = { ts: n, q: co.q = Math.max((co.q || 0) + 1, Date.now()), e, r: co.run, h: mode === 'menu' && co.ph === 'play' || document.hidden ? 1 : 0 };
   if (co.host) { d.ph = co.ph; d.lv = co.lv; if (co.res) d.w = co.res; if (R) { d.line = co.line; d.t = co.cur; d.pz = co.msg; d.in = co.line.map((_, i) => R.recent(i)); const T = R.t - LATE; if (T > 0) d.s = [T, R.snap(T)]; } }
   else if (R) d.in = R.recent(co.slot);
   co.room.send(d);
 }
 function coMsg(u, d) {
-  if (!co) return; const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
+  if (!co) return; const last = co.last || (co.last = {}); if (d.q) { if (d.q <= last[u]) return; last[u] = d.q; } // doppio, o superato da uno piu' recente
+  const n = performance.now(), first = !co.seen[u]; co.seen[u] = n; if (typeof d.ts === 'number') co.echo[u] = [d.ts, n]; const e = d.e && d.e[co.me]; let lag = 0;
   if (Array.isArray(e)) { lag = Math.max(0, n - e[0] - e[1]) / 2; } if (first && co.ph !== 'play') coRoom();
   const R = co.roll;
-  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
+  if (co.host) { co.away[u] = d.h; const i = co.line.findIndex(a => a[0] === u); if (R && d.r === co.run && i >= 0 && i !== co.slot && Array.isArray(d.in)) { co.ran[u] = n; const k = R.seen[i].size; R.add(i, d.in, R.t - LATE); if (R.seen[i].size !== k) co.hush = 1; } return; }
   if (d.ph === 'play' && Array.isArray(d.line) && d.line.length > 1 && d.line.length < 5 && DUO.LEVELS[d.lv]) {
     if (d.r !== co.run || co.ph === 'lobby') coStart(d.r, d.lv, d.line); if (!co.roll) return; const Q = co.roll;
     if (Array.isArray(d.in)) d.in.forEach((a, i) => { if (i !== co.slot && Q.inp[i] && Array.isArray(a)) Q.add(i, a); });
@@ -1965,15 +1977,16 @@ function coPress(v) {
 }
 const coPause = () => { mode = 'menu'; coPress(0); $('mInfo').textContent = 'Il gioco è fermo per tutta la cordata.'; $('mRe').hidden = true; show('pMenu'); if (mus) mus.volume(snd ? 0 : .25); coSend(); };
 const coResume = () => { $('mRe').hidden = false; hidePanels(); mode = 'duo'; if (mus) mus.volume(snd ? 0 : 1); coSend(); };
-function coVisible() { const n = performance.now(); if (!document.hidden) for (const u in co.seen) co.seen[u] = n; coPress(0); coSend(); }
+function coVisible() { const n = performance.now(); if (!document.hidden) { for (const u in co.seen) co.seen[u] = n; co.dials = 0; co.dialed = -1e9; co.room.wake(); } coPress(0); coSend(); }
 function coFrame(dt) {
   const n = performance.now(), R = co.roll, room = co.room, h = room.tree?.h;
   if (!co.host && h && !room.direct(h) && n - co.dialed > 20000 && (co.dials = co.dials || 0) < 6) { co.dialed = n; co.dials++; room.dial(); }
   if (co.hush && n - co.sent > 25 || n - co.sent > (R ? room.slow ? 400 : 66 : room.slow ? 2500 : 1000)) { co.hush = 0; coSend(); if (!R && n - (co.drawn || 0) > 2000) { co.drawn = n; coRoom(); } }
+  room.watch(h && (co.host ? room.members().some(m => m.u !== co.me && n - (co.seen[m.u] || 0) > 5000) : n - (co.seen[h] || 0) > 5000)); room.rejoin();
   if (!R) return; co.fx = (co.fx || 0) + dt * .06; while (co.fx >= 1) { co.fx--; fxTick(); }
   if (co.host) {
     const stay = co.line.filter(a => room.tree?.p?.[a[0]]); if (stay.length < co.line.length) { coEnd(null); coSend(); $('rP').hidden = false; $('rP').textContent = 'Qualcuno ha lasciato la corda. Si ricomincia dalla stanza.'; return; }
-    const w = co.line.find(a => a[0] !== co.me && n - co.seen[a[0]] > 2500), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
+    const w = co.line.find(a => a[0] !== co.me && (n - co.seen[a[0]] > 2500 || co.cur > -120 && n - (co.ran[a[0]] || 0) > 2500)), z = co.line.find(a => a[0] !== co.me && co.away[a[0]]); co.msg = mode === 'menu' ? co.line[co.slot][1] + ' ha messo in pausa' : w ? 'Aspettiamo ' + w[1] : z ? z[1] + ' è in pausa' : '';
     if (w && n - co.seen[w[0]] > FAR) return room.kick(w[0]); if (!co.msg) co.cur += dt * .06;
   } else {
     const q = n - co.seen[h]; if (q > FAR) return coBye('Il collegamento si è perso.'); if (q > 2500) co.msg = 'Aspettiamo ' + (co.line.find(a => a[0] === h) || ['', 'la rete'])[1];
@@ -2055,7 +2068,7 @@ $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathn
 APP.onchange(appBtns); appBtns();
 
 addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && store.get('dopo')) { invent(); record(); } if (!coLink() && !store.get('chi')) askName(home); else { checkIn(); treats(true); } requestAnimationFrame(frame);
-window.__t = { get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, payday, treats, open1: t => open1(t), level, earn, flushNews, missions, bump };
+window.__t = { gift(k, i) { gifts.push({ k, i }); giftAt = 0; }, get im() { return im; }, impGo: (...a) => impGo(...a), impWin: () => impWin(), get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, payday, treats, open1: t => open1(t), level, earn, flushNews, missions, bump };
 }
 </script>
 </body></html>
