@@ -53,17 +53,27 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 #dead small.new{color:var(--acc);font-size:17px;font-weight:800;opacity:1}.note{font-size:14px}
 .track{height:14px;border-radius:9px;background:#2d103326;overflow:hidden}.track div{height:100%;background:var(--hot)}
 .tabs{display:flex;gap:6px}.tabs button{flex:1 1 auto;padding:8px 6px;font-size:15px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
-.tabs{flex-wrap:wrap}.tabs button{min-height:44px;flex:1 1 30%}
-#aG{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:max-content;gap:8px;max-height:38vh;overflow:auto;padding:4px;touch-action:pan-y;position:relative}
-#aG button{display:grid;justify-items:center;align-content:start;padding:4px 4px 9px;border-radius:16px;font-size:14px;line-height:1.2;touch-action:pan-x pan-y;background:color-mix(in srgb,var(--c) 24%,#fff);border:3px solid transparent;min-width:0}
-#aG canvas{position:static;width:84px;height:84px;touch-action:pan-x pan-y}#aG i{font-style:normal;font-size:12px;font-weight:700}#aG span{font-weight:500;font-size:13px;margin-top:3px}
-#aG .gold{background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 55%,#2d1033),#1b0822 78%);color:#fff;border-color:var(--c)}#aG .gold i{color:color-mix(in srgb,var(--c) 70%,#fff)}
-#aG .lock canvas{opacity:.62}#aG .gold.lock canvas{opacity:1}#aG .see{outline:3px solid var(--ink);outline-offset:0}#aG [aria-pressed=true] span{background:var(--acc);color:var(--ink);border-radius:8px;padding:1px 8px;font-weight:800}
-#aG.road{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;touch-action:pan-x;padding-bottom:8px}#aG.road button{flex:0 0 104px;touch-action:pan-x}
+.deck{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 8px;touch-action:pan-x;position:relative}
+.deck button{flex:0 0 104px;min-width:0;display:grid;justify-items:center;align-content:start;padding:4px 4px 9px;border-radius:16px;font-size:14px;line-height:1.2;touch-action:pan-x;color:var(--ink);background:color-mix(in srgb,var(--c) 24%,#fff);border:3px solid transparent}
+.deck canvas{position:static;width:84px;height:84px;touch-action:pan-x}.deck i{font-style:normal;font-size:12px;font-weight:700}.deck span{font-weight:500;font-size:13px;margin-top:3px}
+.deck .gold{background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 55%,#2d1033),#1b0822 78%);color:#fff;border-color:var(--c)}.deck .gold i{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.deck .lock canvas{opacity:.62}.deck .gold.lock canvas{opacity:1}.deck .see{outline:3px solid var(--ink);outline-offset:0}.deck [aria-pressed=true] span,.deck .new span{background:var(--acc);color:var(--ink);border-radius:8px;padding:1px 8px;font-weight:800}
+#pArm{padding:0;background:radial-gradient(circle at 50% 38%,#8a559f,#3a1a52 70%);place-items:stretch}#pArm>div{width:100%;min-height:100%;border-radius:0;background:none;color:#fff;padding:max(12px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));gap:0;grid-template-rows:auto minmax(270px,1fr) auto;animation:none!important}
+#pArm header{background:none;margin:0;padding:0 16px;position:static}#kV{position:relative;display:flex;justify-content:space-between;padding:10px 14px 62px}#kS{position:absolute;inset:0 0 56px;width:100%;height:calc(100% - 56px);cursor:pointer;touch-action:manipulation}
+#kV>div{display:grid;gap:10px;align-content:center;position:relative;width:78px}#kV button{position:relative;width:78px;height:80px;padding:2px;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.1;background:#5d3480e6;color:#fff;border:3px solid var(--c,#ffffff55);border-radius:18px}#kV button canvas{position:static;width:50px;height:50px;pointer-events:none}#kV .none canvas{opacity:.4}#kV [aria-pressed=true]{background:var(--acc);color:var(--ink);border-color:#fff}
+#kV .nu::after,#bArm.nu::after{content:"";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--hot);border:3px solid #fff}#kMix svg{width:36px;height:42px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#kV p{position:absolute;left:12px;right:12px;bottom:4px;text-align:center;min-height:52px;pointer-events:none}#kN{font:400 21px/1.15 "Bowlby One",Impact,sans-serif}#kR{font-style:normal;font-weight:800;font-size:13px;color:var(--ink);border-radius:8px;padding:2px 8px;white-space:nowrap}#kD{display:block;font-size:14px}
+#kX{background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 12px 4px;min-width:0;margin-bottom:-8px}#kX>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 4px}#kB{font-size:13px;padding:6px 12px;min-height:44px;font-weight:600;background:none;text-decoration:underline;text-underline-offset:3px}
+#kG{min-height:188px}#kG [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--acc)}#kG .tip{flex-basis:170px;align-content:center;background:var(--acc)}#kG.small button{flex-basis:84px;background:#eee3dc;color:var(--ink);border-color:transparent;font-size:12px;font-weight:600;align-self:start}#kG.small canvas{width:60px;height:60px;opacity:.5;filter:grayscale(.7)}#kG.small i{display:none}
 #aV{background:radial-gradient(circle at 50% 35%,#8a559f,#4b2566);color:#fff;border-radius:18px;overflow:hidden;text-align:center;padding-bottom:10px}#aS{position:static;width:100%;height:126px}#aV p{padding:0 10px;font-size:15px;min-height:46px}#aC{font-style:normal;font-weight:800;font-size:13px;color:var(--ink);border-radius:8px;padding:2px 8px}
 #aM{max-height:none}#aM li{font-size:15px;background:linear-gradient(90deg,#ffe03d99 var(--p),transparent var(--p));padding:8px;border-radius:8px}#aM li b{font-weight:600}#aM span{white-space:nowrap;font-weight:800}#aM .ok{opacity:.75}#aI{display:grid;gap:8px}#aI[hidden]{display:none}
 .xp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;text-align:left}.xp .track{grid-column:1/-1}.track div{transition:width .9s cubic-bezier(.2,.8,.3,1)}#dX{max-width:280px;margin:10px auto 0}#dX .track{background:#ffffff40}#dX .track div{background:var(--acc)}#wN:empty{display:none}#wN{font-weight:800}
-#home #bArm{white-space:nowrap;padding:10px 8px}#bPass{flex:1 1 100%;max-width:310px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:8px 14px;font-size:15px;text-align:left}#bPass span{text-align:right;font-size:13px;font-weight:600;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bPass .track{grid-column:1/-1;height:9px}
+#home #bArm{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;padding:2px 8px 2px 4px;white-space:nowrap}#aB{position:static;flex:none;width:40px;height:44px}
+#home .row #bPass{flex:1 1 100%;max-width:310px;display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;padding:0 14px 0 0;color:#fff;text-align:left;position:relative;overflow:hidden;border:3px solid var(--c,#ffb400);background:linear-gradient(100deg,#6a2f92,#2d1033);box-shadow:0 4px 0 #1b0822,0 0 22px color-mix(in srgb,var(--c,#ffb400) 70%,transparent);transition:border-color .3s,box-shadow .3s}
+#hS{position:static;width:92px;height:72px}#bPass>span{display:grid;gap:3px;min-width:0}#bPass b{font:400 21px/1.1 "Bowlby One",Impact,sans-serif;display:flex;justify-content:space-between;align-items:center}#hL{font:800 13px/1 Figtree,sans-serif;background:var(--acc);color:var(--ink);border-radius:8px;padding:4px 7px}#bPass #hN{color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bPass .track{display:block;height:9px;background:#ffffff38}#hF{display:block;height:100%;background:var(--acc)}
+@media(prefers-reduced-motion:no-preference){#bPass::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#ffffff66 50%,transparent 58%);transform:translateX(-100%);animation:shine 3.4s infinite;pointer-events:none}@keyframes shine{0%,55%{transform:translateX(-100%)}85%,to{transform:translateX(100%)}}}
+@media(max-height:640px){#kV button{height:62px;min-height:0;font-size:12px}#kV button canvas{width:38px;height:38px}#kMix svg{height:32px}#kV>div{gap:6px}#kV{padding-top:4px}#pArm>div{grid-template-rows:auto minmax(250px,1fr) auto}#pArm header .back{width:44px;height:44px;min-height:44px}}
+@media(max-height:480px){#hS{height:52px}#pArm>div{grid-template:auto 1fr/1fr 1fr}#pArm header{grid-column:1/-1}#pArm>div{grid-template-rows:auto minmax(0,1fr);height:100%}#kV>div{gap:4px}#kV button{height:64px;min-height:0;font-size:12px}#kV button canvas{width:38px;height:38px}#kMix svg{height:32px}#kX{border-radius:24px 0 0 0}}
 #gift{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;overflow:auto;background:#12051acc}#gift[hidden]{display:none}#gift>div{width:min(380px,100%);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 50%,#2d1033),#1b0822 75%);border:4px solid var(--c);color:#fff;border-radius:26px;padding:16px 20px 20px;display:grid;gap:10px;text-align:center;overflow:hidden}
 #gS{position:static;width:100%;height:min(230px,38vh)}#gR{justify-self:center;background:var(--c);color:var(--ink);border-radius:9px;padding:3px 12px}#gN{font-size:32px}#gift button{color:var(--ink)}
 @media(max-height:600px){#home>p{display:none}}
@@ -82,7 +92,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
 <div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
-<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bPass"><b id="hL"></b><span id="hN"></span><div class="track"><div id="hF"></div></div></button><button id="bSolo">Solitario</button><button id="bDuo">Legati, da 2 a 4<span id="bSoon" hidden>Arriva presto</span></button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
+<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bPass"><canvas id="hS" aria-hidden="true"></canvas><span><b>Pass <i id="hL"></i></b><small id="hN"></small><span class="track"><span id="hF"></span></span></span></button><button id="bSolo">Solitario</button><button id="bDuo">Legati, da 2 a 4<span id="bSoon" hidden>Arriva presto</span></button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm"><canvas id="aB" aria-hidden="true"></canvas><span id="aN">Armadio</span></button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><div class="xp" id="dX"></div><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
 <div class="panel" id="pMenu" hidden><div><header><button class="back" id="mBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In pausa</h2></header><p id="mInfo"></p><div class="row"><button class="go" id="mGo">Continua</button><button id="mRe">Ricomincia da zero</button><button id="mHome">Esci</button></div></div></div>
@@ -111,10 +121,14 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div class="panel" id="pTop" hidden><div><header><button class="back" id="tNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Classifica</h2></header><div class="tabs" id="tT"><button data-b="d">Oggi</button><button data-b="w">Settimana</button><button data-b="all">Di sempre</button></div>
 <p id="tD"></p><b id="tMe"></b><p id="tS" aria-live="polite"></p><ol id="tL"></ol><button id="tN">Scegli il tuo nome</button><div class="row"><button class="go" id="tGo">Gioca in solitario</button></div></div></div>
 
-<div class="panel" id="pArm" hidden><div><header><button class="back" id="aNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="aH">Armadio</h2></header><div class="xp"><b id="aL"></b><div class="track"><div id="aF"></div></div></div>
+<div class="panel" id="pRoad" hidden><div><header><button class="back" id="vNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Pass</h2></header><div class="xp"><b id="aL"></b><div class="track"><div id="aF"></div></div></div>
 <div id="aV"><canvas id="aS" aria-hidden="true"></canvas><p aria-live="polite"><i id="aC" hidden></i> <span id="aP"></span></p></div>
-<div class="tabs" id="aT"><button data-t="p">Pass</button><button data-t="s">Skin</button><button data-t="h">Cappelli</button><button data-t="f">Viso</button><button data-t="b">Schiena</button><button data-t="t">Scie</button></div>
-<div id="aG"></div><div id="aI"><b>Missioni di oggi</b><ol id="aM"></ol><p class="note">Guadagni anime giocando ogni giorno, arrivando in fondo, usando i caduti e con le missioni. È tutto gratis e non scade.</p></div></div></div>
+<div id="aG" class="road deck"></div><div id="aI"><b>Missioni di oggi</b><ol id="aM"></ol><p class="note">Guadagni anime giocando ogni giorno, arrivando in fondo, usando i caduti e con le missioni. È tutto gratis e non scade.</p></div><button id="vArm">Apri l’armadio</button></div></div>
+
+<div class="panel" id="pArm" hidden><div><header><button class="back" id="aNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Armadio</h2></header>
+<div id="kV"><canvas id="kS" aria-hidden="true"></canvas><div><button data-t="s"><canvas></canvas><b>Skin</b></button><button data-t="h"><canvas></canvas><b>Cappello</b></button><button data-t="f"><canvas></canvas><b>Viso</b></button></div><div><button data-t="b"><canvas></canvas><b>Schiena</b></button><button data-t="t"><canvas></canvas><b>Scia</b></button><button id="kMix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><b>Mischia</b></button></div>
+<p aria-live="polite"><b id="kN"></b> <i id="kR" hidden></i><small id="kD"></small></p></div>
+<div id="kX"><div><b id="kT"></b><button id="kB"></button></div><div id="kG" class="deck"></div></div></div></div>
 
 <div id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="gN"><div><canvas id="gS" aria-hidden="true"></canvas><b id="gR"></b><h2 id="gN"></h2><p id="gD"></p><button class="go" id="gWear">Indossa subito</button><button id="gOk">Continua</button></div></div>
 
@@ -1000,8 +1014,9 @@ const saveMe = () => store.set('me', me);
 function level() { let l = 0, x = me.xp; while (l < PASS.length && x >= cost(l)) x -= cost(l++); return { l, x, need: l < PASS.length ? cost(l) : 0 }; }
 const owns = (k, i) => !i || (SETS[k][i].q ? me.q.includes(SETS[k][i].q) : PASS.findIndex(a => a[0] === k && a[1] === i) < level().l);
 let news = [], gained = 0;
-function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) news.push({ k: PASS[i][0], i: PASS[i][1] }); }
-function quest(q, ok = true) { if (!ok || me.q.includes(q)) return; me.q.push(q); news.push({ k: 'h', i: HATS.findIndex(h => h.q === q) }); }
+function fresh(k, i) { news.push({ k, i }); (me.nu = me.nu || []).push(k + i); }
+function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) fresh(PASS[i][0], PASS[i][1]); }
+function quest(q, ok = true) { if (!ok || me.q.includes(q)) return; me.q.push(q); fresh('h', HATS.findIndex(h => h.q === q)); }
 // Missioni: tre al giorno, uguali per tutti. La prima e' sempre il livello di oggi.
 const MIS = { oggi: ['Finisci il livello di oggi', 1], caso: ['Finisci un livello a caso', 1], corsa: ['Fai 400 metri in una corsa del Solitario', 400], metri: ['Corri 1500 metri in tutto nel Solitario', 1500], grazie: ['Fatti aiutare da 15 caduti', 15], morti: ['Muori 12 volte', 12], modi: ['Muori in 3 modi diversi', 3], salti: ['Fai 150 salti', 150] }, PRIZE = 30;
 function missions() {
@@ -1217,11 +1232,21 @@ $('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').oncl
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
 // ---------- Armadio ----------
-let tab = 'p', pv = null, stP = [], cards = [], gift = null, giftT = 0;
-const RC = ['#d9a98c', '#4aa0ff', '#a45cff', '#ffb400', '#ff3f8e', '#35bf86'], WALL = { ...SETS, p: PASS };
+let tab = 's', pv = null, stP = [], cards = [], gift = null, giftT = 0;
+const RC = ['#d9a98c', '#4aa0ff', '#a45cff', '#ffb400', '#ff3f8e', '#35bf86'];
+let ads = [], adN = -1, adT = 0; // la vetrina nel tasto del Pass: prima il prossimo premio, poi quelli da sogno
 function badge() {
-  const lv = level(); $('bArm').textContent = lv.l + me.q.length > me.seen ? 'Armadio, novità!' : 'Armadio';
-  $('hL').textContent = 'Pass, livello ' + lv.l; $('hN').textContent = lv.need ? 'Prossimo: ' + SETS[PASS[lv.l][0]][PASS[lv.l][1]].n : 'Completato'; $('hF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
+  const lv = level(), next = PASS[lv.l]; const nw = lv.l + me.q.length > me.seen; $('bArm').classList.toggle('nu', nw); $('bArm').setAttribute('aria-label', nw ? 'Armadio, ci sono novità' : 'Armadio');
+  $('hL').textContent = 'Livello ' + lv.l; $('hF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
+  ads = [...(next ? [next] : []), ...PASS.filter((a, i) => i > lv.l && i >= 35).sort(() => Math.random() - .5)]; if (!ads.length) ads = PASS.slice(35); adN = -1; adT = 0;
+  $('bPass').setAttribute('aria-label', 'Pass, livello ' + lv.l + (next ? '. Prossimo premio: ' + SETS[next[0]][next[1]].n : ', completato'));
+}
+const adP = [];
+function posters() { // i due tasti vivi della schermata iniziale
+  const n = performance.now(); if (n > adT && (adN < 0 || !calm)) { adT = n + 2200; adN = (adN + 1) % ads.length; adP.length = 0; const [k, i] = ads[adN], l = passAt(k, i); $('hN').textContent = (l === level().l ? 'Prossimo: ' : 'Livello ' + (l + 1) + ': ') + SETS[k][i].n; $('bPass').style.setProperty('--c', RC[rarity(k, i)]); }
+  const [k, i] = ads[adN], u = calm ? 1 : Math.min(1, (n - adT + 2200) / 260), lk = { s: 0, h: 0 }; if (k !== 't') lk[k] = i; puffs(adP, k === 't' ? i : 0); glowK = .8;
+  podium($('hS'), 92, 72, (k === 'h' || i > 15 ? 1.05 : 1.25) * (1 + .25 * Math.sin(u * Math.PI)), { look: lk, parts: adP, run: true, floor: true, rays: true, tier: rarity(k, i), foot: .9 }); glowK = .6;
+  podium($('aB'), 40, 44, .68, { look: worn(), foot: .95, y: calm ? 0 : -Math.abs(Math.sin(n * .004)) * 4 }); glowK = 1;
 }
 // Un personaggio che corre sul posto con l'oggetto addosso, dentro un riquadro qualsiasi.
 function podium(c, w, h, z, o) {
@@ -1229,10 +1254,10 @@ function podium(c, w, h, z, o) {
   const t = tick0(), old = g; g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
   if (o.rays) { g.save(); g.translate(w / 2, h * .55); g.rotate(t * .006); g.globalAlpha = .3; g.fillStyle = RC[o.tier]; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-w * .09, -w); g.lineTo(w * .09, -w); g.fill(); } g.restore(); glow(g, w / 2, h * .55, h * .62, RC[o.tier], .8); }
   if (o.floor) { g.fillStyle = '#ffffff30'; g.beginPath(); g.ellipse(w / 2, h * .87, w * .24, h * .055, 0, 0, 7); g.fill(); }
-  g.save(); g.translate(w / 2 + (o.dx || 0), h * (o.foot || .86)); g.scale(z, z); if (o.parts) for (const a of o.parts) dot(a); g.globalAlpha = 1; bean(0, 0, '#ffe03d', { look: o.look, run: calm ? null : o.run ? t * .22 : null }); g.restore(); g = old;
+  g.save(); g.translate(w / 2 + (o.dx || 0), h * (o.foot || .86)); g.scale(z, z); if (o.parts) for (const a of o.parts) dot(a); g.globalAlpha = 1; bean(0, o.y || 0, '#ffe03d', { look: o.look, sq: o.sq, run: calm ? null : o.run ? t * .22 : null }); g.restore(); g = old;
 }
 function puffs(list, t) { // la scia nel riquadro: chi corre sta fermo, il mondo scivola via
-  for (const a of list) { a.x += a.vx - 2.4; a.y += a.vy; a.vy += a.g; a.t--; } for (let i = list.length; i--;) if (list[i].t <= 0) list.splice(i, 1);
+  for (const a of list) { a.x += a.vx - (list === spark ? 0 : 2.4); a.y += a.vy; a.vy += a.g; a.t--; } for (let i = list.length; i--;) if (list[i].t <= 0) list.splice(i, 1);
   if (t && !calm && (puffs.n = (puffs.n || 0) + 1) % 3 === 0) trail(t, -10, -10, list, 8);
 }
 const still = t => { const m = []; if (t === 6) for (let j = 0; j < 5; j++) trail(6, -10 - j * 6, -10, m, 7); else for (let j = 0; j < 7; j++) { const a = puff(t, -8 - j * 4.4, -8 - (j * 7) % 15); a.t = 30; a.r = 2 + j * .35; m.push(a); } return m; };
@@ -1243,31 +1268,59 @@ function caption() {
   const it = SETS[a.k][a.i], ok = owns(a.k, a.i), l = a.i ? passAt(a.k, a.i) : -1, t = a.i ? rarity(a.k, a.i) : 0;
   el.textContent = it.n + (ok ? (me[a.k] === a.i ? ', in uso' : '') : it.q ? '. ' + it.d : '. Livello ' + (l + 1) + ', mancano ' + missing(l) + ' anime'); $('aC').hidden = !a.i; $('aC').textContent = RARE[t]; $('aC').style.background = RC[t];
 }
-function closet(keep) {
-  const lv = level(), road = tab === 'p', G = $('aG'), pos = [G.scrollLeft, G.scrollTop]; $('aH').textContent = road ? 'Pass' : 'Armadio';
+function card(k, i, sub, on, cls, c0) { // una scheda oggetto, uguale nel pass e nell'armadio
+  const t = i ? rarity(k, i) : 0, b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), l = document.createElement('i'), s = document.createElement('span');
+  b.className = (t >= 3 && t < 5 ? 'gold ' : '') + cls; b.style.setProperty('--c', RC[t]); n.textContent = SETS[k][i].n; l.textContent = i ? RARE[t] : ''; s.textContent = sub;
+  c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, l, s); b.setAttribute('aria-pressed', on); return b;
+}
+function closet(keep) { // il pass: la strada dei premi
+  const lv = level(), G = $('aG'), pos = G.scrollLeft; cards = [];
   $('aL').textContent = lv.need ? 'Livello ' + lv.l + ' di ' + PASS.length + '. Prossimo premio tra ' + (lv.need - lv.x) + ' anime' : 'Pass completato. Hai tutto.';
   $('aF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
-  for (const b of $('aT').children) b.setAttribute('aria-pressed', b.dataset.t === tab);
-  G.className = road ? 'road' : ''; $('aM').hidden = $('aI').hidden = !road; cards = [];
-  G.replaceChildren(...(road ? PASS : SETS[tab].map((_, i) => [tab, i])).map(([k, i], j) => {
-    const it = SETS[k][i], ok = owns(k, i), on = me[k] === i && ok, t = i ? rarity(k, i) : 0, b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), s = document.createElement('span'), lab = document.createElement('i');
-    b.className = (t >= 3 && t < 5 ? 'gold ' : '') + (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''); b.style.setProperty('--c', RC[t]); n.textContent = it.n; lab.textContent = i ? RARE[t] : ''; s.textContent = on ? 'In uso' : ok ? 'Tuo' : it.q ? 'Bloccato' : 'Livello ' + (passAt(k, i) + 1);
-    c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, lab, s); b.setAttribute('aria-pressed', on);
-    b.onclick = () => { pv = { k, i }; stP.length = 0; if (ok) { me[k] = on && road ? 0 : i; saveMe(); } if (ok) tone(520, .1, 'triangle', .1, 700); else tone(330, .12, 'triangle', .08, 300); closet(true); G.children[j].focus({ preventScroll: true }); }; return b;
+  G.replaceChildren(...PASS.map(([k, i], j) => {
+    const ok = owns(k, i), on = me[k] === i && ok, b = card(k, i, on ? 'In uso' : ok ? 'Tuo' : 'Livello ' + (j + 1), on, (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''));
+    b.onclick = () => { pv = { k, i }; stP.length = 0; if (ok) { me[k] = on ? 0 : i; saveMe(); } tone(ok ? 520 : 330, .1, 'triangle', .1, ok ? 700 : 300); closet(true); G.children[j].focus({ preventScroll: true }); }; return b;
   }));
-  if (keep) [G.scrollLeft, G.scrollTop] = pos; else { G.scrollTop = 0; G.scrollLeft = road ? Math.max(0, (Math.min(lv.l, PASS.length - 1) - .8) * 112) : 0; }
-  if (road) $('aM').replaceChildren(...missions().map(id => { const v = me.m.v[id] || 0, max = MIS[id][1], l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = MIS[id][0]; s.textContent = v >= max ? 'Fatta' : (max > 1 ? v + '/' + max + ', ' : '') + '+' + PRIZE; l.style.setProperty('--p', v / max * 100 + '%'); l.className = v >= max ? 'ok' : ''; l.append(b, s); return l; }));
+  G.scrollLeft = keep ? pos : Math.max(0, (Math.min(lv.l, PASS.length - 1) - .8) * 112);
+  $('aM').replaceChildren(...missions().map(id => { const v = me.m.v[id] || 0, max = MIS[id][1], l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = MIS[id][0]; s.textContent = v >= max ? 'Fatta' : (max > 1 ? v + '/' + max + ', ' : '') + '+' + PRIZE; l.style.setProperty('--p', v / max * 100 + '%'); l.className = v >= max ? 'ok' : ''; l.append(b, s); return l; }));
   caption();
 }
-function wardrobe(t) { audio(); mode = 'menu'; tab = t; pv = null; stP.length = 0; show('pArm'); closet(); me.seen = level().l + me.q.length; saveMe(); }
-$('bArm').onclick = () => wardrobe('s'); $('bPass').onclick = () => wardrobe('p');
-$('aT').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; pv = null; closet(); } };
-$('aG').addEventListener('wheel', e => { if (tab === 'p' && !e.deltaX) { $('aG').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+// L'armadio: chi corre al centro, attorno quello che indossa, sotto le cose che hai gia'.
+const SLOT = { s: 'Skin', h: 'Cappello', f: 'Viso', b: 'Schiena', t: 'Scia' }, MANY = { s: 'Skin', h: 'Cappelli', f: 'Viso', b: 'Schiena', t: 'Scie' };
+let shut = false, nu = [], kick = 0, spark = [], came = null;
+const mineOf = k => SETS[k].map((_, i) => i).filter(i => i && owns(k, i)).sort((a, b) => (rarity(k, b) % 5) - (rarity(k, a) % 5) || b - a);
+const cur = k => owns(k, me[k]) ? me[k] : 0;
+function hop(k, i) { kick = 1; stP.length = 0; const t = i ? rarity(k, i) : 0, n = calm ? 0 : 8 + (t % 5) * 7; for (let j = 0; j < n; j++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 2.4; spark.push({ x: 0, y: -18, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .05, r: 1 + Math.random() * 1.6, col: j % 3 ? RC[t] : '#fff', t: 34, k: 7 }); } }
+function locker(keep) {
+  const G = $('kG'), pos = G.scrollLeft, own = mineOf(tab), off = SETS[tab].map((_, i) => i).filter(i => i && !owns(tab, i)); cards = [];
+  for (const b of document.querySelectorAll('#kV [data-t]')) { const k = b.dataset.t, i = cur(k), c = b.querySelector('canvas'); b.setAttribute('aria-pressed', k === tab); b.style.setProperty('--c', i ? RC[rarity(k, i)] : '#ffffff55'); b.classList.toggle('none', !i); b.classList.toggle('nu', nu.some(a => a[0] === k)); b.setAttribute('aria-label', SLOT[k] + ': ' + SETS[k][i].n); c.it = { k, i }; paint(c); if (i && rarity(k, i) >= 2) cards.push(c); }
+  if (!off.length) shut = false; const a = pv && pv.k === tab ? pv.i : cur(tab), t = a ? rarity(tab, a) : 0;
+  $('kN').textContent = a ? SETS[tab][a].n : tab === 's' ? 'Colore a sorpresa' : tab === 't' ? 'Nessuna scia' : 'Niente addosso'; $('kR').hidden = !a; $('kR').textContent = RARE[t]; $('kR').style.background = RC[t];
+  $('kD').textContent = owns(tab, a) ? '' : SETS[tab][a].q ? SETS[tab][a].d : 'Si sblocca al livello ' + (passAt(tab, a) + 1) + ' del pass';
+  $('kT').textContent = shut ? 'Da sbloccare' : MANY[tab] + ', ne hai ' + own.length; $('kB').hidden = !off.length; $('kB').textContent = shut ? 'Torna ai tuoi' : 'Da sbloccare: ' + off.length;
+  const put = i => { const on = cur(tab) === i, ok = owns(tab, i), b = card(tab, i, on ? 'In uso' : ok ? nu.includes(tab + i) ? 'Nuovo' : 'Indossa' : SETS[tab][i].q ? 'Impresa' : 'Livello ' + (passAt(tab, i) + 1), on, (ok ? '' : 'lock ') + (nu.includes(tab + i) ? 'new ' : '') + (!ok && a === i ? 'see' : ''));
+    b.onclick = () => { if (ok) { me[tab] = i; pv = null; nu = nu.filter(x => x !== tab + i); saveMe(); hop(tab, i); tone(mus ? mus.chord(3) : 520, .16, 'triangle', .12); tone(mus ? mus.chord(5) : 780, .2, 'triangle', .1, undefined, .07); } else { pv = { k: tab, i }; stP.length = 0; tone(330, .1, 'triangle', .08, 300); } locker(true); [...G.children].find(x => x.dataset.i === String(i))?.focus({ preventScroll: true }); }; b.dataset.i = i; return b; };
+  const kids = (shut ? off : [...own, 0]).map(put);
+  if (!shut && !own.length) { const b = document.createElement('button'), n = document.createElement('b'), l = passAt(tab, off.filter(i => !SETS[tab][i].q)[0]); b.className = 'tip'; n.textContent = 'Il primo arriva al livello ' + (l + 1) + '. Guarda il pass'; b.append(n); b.onclick = () => road('pArm'); kids.unshift(b); }
+  G.className = shut ? 'deck small' : 'deck'; G.replaceChildren(...kids); G.scrollLeft = keep ? pos : 0;
+  if (!keep && !shut) { const e = G.querySelector('[aria-pressed=true]'); if (e) G.scrollLeft = e.offsetLeft - G.clientWidth / 2 + 56; }
+}
+function wardrobe() { audio(); mode = 'menu'; pv = null; shut = false; stP.length = spark.length = 0; nu = me.nu || []; me.nu = []; me.seen = level().l + me.q.length; saveMe(); if (nu.length) tab = nu[nu.length - 1][0]; show('pArm'); locker(); }
+function road(f) { audio(); mode = 'menu'; came = f; pv = null; stP.length = 0; show('pRoad'); closet(); }
+$('bArm').onclick = wardrobe; $('bPass').onclick = () => road(null); $('vArm').onclick = wardrobe; $('vNo').onclick = () => came ? wardrobe() : home();
+$('kV').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; pv = null; shut = false; stP.length = 0; return locker(); } if (e.target === $('kS')) { hop('s', cur('s')); sfx('jump', 'cimitero'); } };
+$('kB').onclick = () => { shut = !shut; pv = null; locker(); };
+$('kMix').onclick = () => { for (const k in SETS) { const o = mineOf(k); if (o.length) me[k] = pick(o); } pv = null; saveMe(); hop('s', cur('s')); [2, 4, 6].forEach((x, i) => tone(mus ? mus.chord(x) : 440 + x * 90, .14, 'triangle', .1, undefined, i * .06)); locker(); };
+for (const id of ['aG', 'kG']) $(id).addEventListener('wheel', e => { if (!e.deltaX) { $(id).scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 function showcase() { // un fotogramma delle vetrine aperte
-  if (!$('pArm').hidden) {
-    const lk = worn(); let t = owns('t', me.t) ? me.t : 0; if (pv) pv.k === 't' ? t = pv.i : lk[pv.k] = pv.i; const tier = pv && pv.i ? rarity(pv.k, pv.i) : 0, c = $('aS');
-    puffs(stP, t); podium(c, c.clientWidth, c.clientHeight, 1.75, { look: lk, parts: stP, run: true, floor: true, rays: tier > 1, tier, foot: .84 });
-    if (!calm) { const G = $('aG'), a = G.scrollLeft - 110, b = a + G.clientWidth + 220, u = G.scrollTop - 150, d = u + G.clientHeight + 300; for (const q of cards) { const e = q.parentNode; if (e.offsetLeft > a && e.offsetLeft < b && e.offsetTop > u && e.offsetTop < d) paint(q); } }
+  if (!$('home').hidden && ads.length) posters();
+  const arm = !$('pArm').hidden; if (arm || !$('pRoad').hidden) {
+    const lk = worn(); let t = cur('t'); if (pv) pv.k === 't' ? t = pv.i : lk[pv.k] = pv.i; const c = $(arm ? 'kS' : 'aS'), w = c.clientWidth, h = c.clientHeight; puffs(stP, t);
+    if (arm) { // il riflettore prende il colore della cosa piu' rara che hai addosso
+      let tier = 0; for (const k of 'shfb') if (lk[k]) tier = Math.max(tier, rarity(k, lk[k]) % 5); if (t) tier = Math.max(tier, rarity('t', t)); kick = Math.max(0, kick - .045); const u = 1 - kick, y = kick ? -Math.sin(Math.min(1, u * 1.25) * Math.PI) * 20 : 0;
+      puffs(spark); podium(c, w, h, Math.min(h / 90, w / 108), { look: lk, parts: [...stP, ...spark], run: true, floor: true, rays: true, tier, foot: .87, y: calm ? 0 : y, sq: calm ? 0 : kick ? Math.sin(u * 9) * .22 * kick : 0 });
+    } else { const tier = pv && pv.i ? rarity(pv.k, pv.i) : 0; podium(c, w, h, 1.75, { look: lk, parts: stP, run: true, floor: true, rays: tier > 1, tier, foot: .84 }); }
+    if (!calm) { const G = $(arm ? 'kG' : 'aG'), a = G.scrollLeft - 110, b = a + G.clientWidth + 220; for (const q of cards) { const e = q.parentNode; if (e.parentNode !== G || e.offsetLeft > a && e.offsetLeft < b) paint(q); } }
   }
   if (gift) { const c = $('gS'), lk = worn(); if (gift.k !== 't') lk[gift.k] = gift.i; puffs(stP, gift.k === 't' ? gift.i : 0); const k = calm ? 1 : Math.min(1, ++giftT / 26), pop = k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 9) : 1; podium(c, c.clientWidth, c.clientHeight, 2.5 * Math.max(.05, pop), { look: lk, parts: stP, run: true, floor: true, rays: true, tier: rarity(gift.k, gift.i), foot: .8 }); }
   else if (gifts.length && performance.now() > giftAt && !['play', 'parade'].includes(mode) && !(co && co.roll)) unwrap();
@@ -1278,7 +1331,7 @@ function unwrap() {
   [0, 4, 7, 12, 16, 19, 24].slice(0, 3 + Math.min(4, t)).forEach((s, i) => tone(392 * 2 ** (s / 12), .3 + t * .08, 'triangle', .12, undefined, i * .09)); if (t >= 3 && navigator.vibrate) try { navigator.vibrate([30, 40, 90]); } catch {}
   $('gOk').focus({ preventScroll: true });
 }
-$('gWear').onclick = () => { if (gift) { me[gift.k] = gift.i; saveMe(); } unwrap(); }; $('gOk').onclick = () => unwrap();
+$('gWear').onclick = () => { if (gift) { me[gift.k] = gift.i; saveMe(); } unwrap(); if (!$('pArm').hidden) locker(); }; $('gOk').onclick = () => unwrap();
 $('aNo').onclick = home;
 $('tOk').onclick = () => { if (back) show(back); else { hidePanels(); $('dead').hidden = false; } };
 $('menu').onclick = goBack;
@@ -1288,13 +1341,13 @@ $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id);
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
 function goBack() {
   if (gift) return unwrap();
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pArm', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {

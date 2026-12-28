@@ -1,5 +1,5 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch(),c=await b.newContext(devices['iPhone 13']),p=await c.newPage(),e=[];let bad=0;p.setDefaultTimeout(5000);p.on('pageerror',x=>e.push(x.message));const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n)};
-await p.addInitScript(()=>localStorage.setItem('mpt.dopo','1'));await p.goto('file://'+__dirname+'/../index.html');
+await p.addInitScript(()=>localStorage.setItem('mpt.dopo','1'));await c.route('http://gioco.test/**',r=>{const f=__dirname+'/..'+new URL(r.request().url()).pathname.replace(/^.$/,'/index.html');require('fs').existsSync(f)?r.fulfill({path:f}):r.abort()});await p.goto('http://gioco.test/');
 const die=()=>p.evaluate(()=>{for(let i=0;i<9000&&__t.s.mode==='play';i++)__t.tick()});
 await p.tap('#bDay');await die();await p.tap('#menu');const ids=[],w=[];
 for(let i=0;i<12;i++){await p.tap('#bRnd');const s=await p.evaluate(()=>[__t.s.L.id,__t.s.L.acts.map(a=>a.k).join('>'),__t.s.C.length]);ids.push(s[0]);w.push(s[1]);if(s[2])bad++;await die();await p.tap('#menu')}

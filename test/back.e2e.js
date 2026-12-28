@@ -1,7 +1,7 @@
 const {chromium,devices}=require('playwright');(async()=>{const O=process.argv[2],b=await chromium.launch(),c=await b.newContext(devices['iPhone 13']),p=await c.newPage(),e=[];p.setDefaultTimeout(5000);let bad=0;p.on('pageerror',x=>e.push(x.message));const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n)},M=()=>p.evaluate(()=>__t.s.mode);
 await p.addInitScript(()=>localStorage.setItem('mpt.dopo','1'));await p.goto('file://'+__dirname+'/../index.html');
 for(const[o,k]of[['bGrp','jNo'],['bTop','tNo'],['bArm','aNo']]){await p.tap('#'+o);await p.waitForTimeout(250);const r=await p.locator('#'+k).boundingBox();await p.tap('#'+k);ok(o+' -> inizio, freccia '+Math.round(r.width)+'px',await M()==='home'&&r.width>=48)}
-await p.tap('#bArm');await p.waitForTimeout(250);await p.touchscreen.tap(195,4);ok('tocco fuori chiude',await M()==='home');
+await p.tap('#bPass');await p.waitForTimeout(250);await p.touchscreen.tap(195,4);ok('tocco fuori chiude',await M()==='home');
 await p.tap('#bSolo');await p.waitForTimeout(700);await p.screenshot({path:O+'/b1.png'});await p.tap('#menu');ok('in corsa -> pausa',await p.isVisible('#pMenu'));await p.waitForTimeout(300);await p.screenshot({path:O+'/b2.png'});await p.tap('#mBk');ok('freccia in pausa -> riprende',await M()==='play');
 await p.tap('#menu');await p.tap('#mHome');ok('uscita: metri salvati '+await p.evaluate(()=>localStorage['mpt.solo2']),await M()==='home'&&+await p.evaluate(()=>localStorage['mpt.solo2'])>0);
 await p.tap('#bDay');await p.evaluate(()=>{for(let i=0;i<9000&&__t.s.mode==='play';i++)__t.tick()});await p.tap('#menu');ok('dopo la morte -> inizio diretto',await M()==='home');await p.tap('#bDay');ok('livello ritrovato: '+await p.textContent('#n'),/^1 /.test(await p.textContent('#n')));

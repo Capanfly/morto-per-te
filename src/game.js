@@ -54,8 +54,9 @@ const saveMe = () => store.set('me', me);
 function level() { let l = 0, x = me.xp; while (l < PASS.length && x >= cost(l)) x -= cost(l++); return { l, x, need: l < PASS.length ? cost(l) : 0 }; }
 const owns = (k, i) => !i || (SETS[k][i].q ? me.q.includes(SETS[k][i].q) : PASS.findIndex(a => a[0] === k && a[1] === i) < level().l);
 let news = [], gained = 0;
-function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) news.push({ k: PASS[i][0], i: PASS[i][1] }); }
-function quest(q, ok = true) { if (!ok || me.q.includes(q)) return; me.q.push(q); news.push({ k: 'h', i: HATS.findIndex(h => h.q === q) }); }
+function fresh(k, i) { news.push({ k, i }); (me.nu = me.nu || []).push(k + i); }
+function earn(n) { const a = level().l; me.xp += n; gained += n; for (let i = a; i < level().l; i++) fresh(PASS[i][0], PASS[i][1]); }
+function quest(q, ok = true) { if (!ok || me.q.includes(q)) return; me.q.push(q); fresh('h', HATS.findIndex(h => h.q === q)); }
 // Missioni: tre al giorno, uguali per tutti. La prima e' sempre il livello di oggi.
 const MIS = { oggi: ['Finisci il livello di oggi', 1], caso: ['Finisci un livello a caso', 1], corsa: ['Fai 400 metri in una corsa del Solitario', 400], metri: ['Corri 1500 metri in tutto nel Solitario', 1500], grazie: ['Fatti aiutare da 15 caduti', 15], morti: ['Muori 12 volte', 12], modi: ['Muori in 3 modi diversi', 3], salti: ['Fai 150 salti', 150] }, PRIZE = 30;
 function missions() {
@@ -271,11 +272,21 @@ $('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').oncl
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
 // ---------- Armadio ----------
-let tab = 'p', pv = null, stP = [], cards = [], gift = null, giftT = 0;
-const RC = ['#d9a98c', '#4aa0ff', '#a45cff', '#ffb400', '#ff3f8e', '#35bf86'], WALL = { ...SETS, p: PASS };
+let tab = 's', pv = null, stP = [], cards = [], gift = null, giftT = 0;
+const RC = ['#d9a98c', '#4aa0ff', '#a45cff', '#ffb400', '#ff3f8e', '#35bf86'];
+let ads = [], adN = -1, adT = 0; // la vetrina nel tasto del Pass: prima il prossimo premio, poi quelli da sogno
 function badge() {
-  const lv = level(); $('bArm').textContent = lv.l + me.q.length > me.seen ? 'Armadio, novità!' : 'Armadio';
-  $('hL').textContent = 'Pass, livello ' + lv.l; $('hN').textContent = lv.need ? 'Prossimo: ' + SETS[PASS[lv.l][0]][PASS[lv.l][1]].n : 'Completato'; $('hF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
+  const lv = level(), next = PASS[lv.l]; const nw = lv.l + me.q.length > me.seen; $('bArm').classList.toggle('nu', nw); $('bArm').setAttribute('aria-label', nw ? 'Armadio, ci sono novità' : 'Armadio');
+  $('hL').textContent = 'Livello ' + lv.l; $('hF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
+  ads = [...(next ? [next] : []), ...PASS.filter((a, i) => i > lv.l && i >= 35).sort(() => Math.random() - .5)]; if (!ads.length) ads = PASS.slice(35); adN = -1; adT = 0;
+  $('bPass').setAttribute('aria-label', 'Pass, livello ' + lv.l + (next ? '. Prossimo premio: ' + SETS[next[0]][next[1]].n : ', completato'));
+}
+const adP = [];
+function posters() { // i due tasti vivi della schermata iniziale
+  const n = performance.now(); if (n > adT && (adN < 0 || !calm)) { adT = n + 2200; adN = (adN + 1) % ads.length; adP.length = 0; const [k, i] = ads[adN], l = passAt(k, i); $('hN').textContent = (l === level().l ? 'Prossimo: ' : 'Livello ' + (l + 1) + ': ') + SETS[k][i].n; $('bPass').style.setProperty('--c', RC[rarity(k, i)]); }
+  const [k, i] = ads[adN], u = calm ? 1 : Math.min(1, (n - adT + 2200) / 260), lk = { s: 0, h: 0 }; if (k !== 't') lk[k] = i; puffs(adP, k === 't' ? i : 0); glowK = .8;
+  podium($('hS'), 92, 72, (k === 'h' || i > 15 ? 1.05 : 1.25) * (1 + .25 * Math.sin(u * Math.PI)), { look: lk, parts: adP, run: true, floor: true, rays: true, tier: rarity(k, i), foot: .9 }); glowK = .6;
+  podium($('aB'), 40, 44, .68, { look: worn(), foot: .95, y: calm ? 0 : -Math.abs(Math.sin(n * .004)) * 4 }); glowK = 1;
 }
 // Un personaggio che corre sul posto con l'oggetto addosso, dentro un riquadro qualsiasi.
 function podium(c, w, h, z, o) {
@@ -283,10 +294,10 @@ function podium(c, w, h, z, o) {
   const t = tick0(), old = g; g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
   if (o.rays) { g.save(); g.translate(w / 2, h * .55); g.rotate(t * .006); g.globalAlpha = .3; g.fillStyle = RC[o.tier]; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-w * .09, -w); g.lineTo(w * .09, -w); g.fill(); } g.restore(); glow(g, w / 2, h * .55, h * .62, RC[o.tier], .8); }
   if (o.floor) { g.fillStyle = '#ffffff30'; g.beginPath(); g.ellipse(w / 2, h * .87, w * .24, h * .055, 0, 0, 7); g.fill(); }
-  g.save(); g.translate(w / 2 + (o.dx || 0), h * (o.foot || .86)); g.scale(z, z); if (o.parts) for (const a of o.parts) dot(a); g.globalAlpha = 1; bean(0, 0, '#ffe03d', { look: o.look, run: calm ? null : o.run ? t * .22 : null }); g.restore(); g = old;
+  g.save(); g.translate(w / 2 + (o.dx || 0), h * (o.foot || .86)); g.scale(z, z); if (o.parts) for (const a of o.parts) dot(a); g.globalAlpha = 1; bean(0, o.y || 0, '#ffe03d', { look: o.look, sq: o.sq, run: calm ? null : o.run ? t * .22 : null }); g.restore(); g = old;
 }
 function puffs(list, t) { // la scia nel riquadro: chi corre sta fermo, il mondo scivola via
-  for (const a of list) { a.x += a.vx - 2.4; a.y += a.vy; a.vy += a.g; a.t--; } for (let i = list.length; i--;) if (list[i].t <= 0) list.splice(i, 1);
+  for (const a of list) { a.x += a.vx - (list === spark ? 0 : 2.4); a.y += a.vy; a.vy += a.g; a.t--; } for (let i = list.length; i--;) if (list[i].t <= 0) list.splice(i, 1);
   if (t && !calm && (puffs.n = (puffs.n || 0) + 1) % 3 === 0) trail(t, -10, -10, list, 8);
 }
 const still = t => { const m = []; if (t === 6) for (let j = 0; j < 5; j++) trail(6, -10 - j * 6, -10, m, 7); else for (let j = 0; j < 7; j++) { const a = puff(t, -8 - j * 4.4, -8 - (j * 7) % 15); a.t = 30; a.r = 2 + j * .35; m.push(a); } return m; };
@@ -297,31 +308,59 @@ function caption() {
   const it = SETS[a.k][a.i], ok = owns(a.k, a.i), l = a.i ? passAt(a.k, a.i) : -1, t = a.i ? rarity(a.k, a.i) : 0;
   el.textContent = it.n + (ok ? (me[a.k] === a.i ? ', in uso' : '') : it.q ? '. ' + it.d : '. Livello ' + (l + 1) + ', mancano ' + missing(l) + ' anime'); $('aC').hidden = !a.i; $('aC').textContent = RARE[t]; $('aC').style.background = RC[t];
 }
-function closet(keep) {
-  const lv = level(), road = tab === 'p', G = $('aG'), pos = [G.scrollLeft, G.scrollTop]; $('aH').textContent = road ? 'Pass' : 'Armadio';
+function card(k, i, sub, on, cls, c0) { // una scheda oggetto, uguale nel pass e nell'armadio
+  const t = i ? rarity(k, i) : 0, b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), l = document.createElement('i'), s = document.createElement('span');
+  b.className = (t >= 3 && t < 5 ? 'gold ' : '') + cls; b.style.setProperty('--c', RC[t]); n.textContent = SETS[k][i].n; l.textContent = i ? RARE[t] : ''; s.textContent = sub;
+  c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, l, s); b.setAttribute('aria-pressed', on); return b;
+}
+function closet(keep) { // il pass: la strada dei premi
+  const lv = level(), G = $('aG'), pos = G.scrollLeft; cards = [];
   $('aL').textContent = lv.need ? 'Livello ' + lv.l + ' di ' + PASS.length + '. Prossimo premio tra ' + (lv.need - lv.x) + ' anime' : 'Pass completato. Hai tutto.';
   $('aF').style.width = (lv.need ? lv.x / lv.need * 100 : 100) + '%';
-  for (const b of $('aT').children) b.setAttribute('aria-pressed', b.dataset.t === tab);
-  G.className = road ? 'road' : ''; $('aM').hidden = $('aI').hidden = !road; cards = [];
-  G.replaceChildren(...(road ? PASS : SETS[tab].map((_, i) => [tab, i])).map(([k, i], j) => {
-    const it = SETS[k][i], ok = owns(k, i), on = me[k] === i && ok, t = i ? rarity(k, i) : 0, b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), s = document.createElement('span'), lab = document.createElement('i');
-    b.className = (t >= 3 && t < 5 ? 'gold ' : '') + (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''); b.style.setProperty('--c', RC[t]); n.textContent = it.n; lab.textContent = i ? RARE[t] : ''; s.textContent = on ? 'In uso' : ok ? 'Tuo' : it.q ? 'Bloccato' : 'Livello ' + (passAt(k, i) + 1);
-    c.it = { k, i }; paint(c); if (t >= 2 && i) cards.push(c); b.append(c, n, lab, s); b.setAttribute('aria-pressed', on);
-    b.onclick = () => { pv = { k, i }; stP.length = 0; if (ok) { me[k] = on && road ? 0 : i; saveMe(); } if (ok) tone(520, .1, 'triangle', .1, 700); else tone(330, .12, 'triangle', .08, 300); closet(true); G.children[j].focus({ preventScroll: true }); }; return b;
+  G.replaceChildren(...PASS.map(([k, i], j) => {
+    const ok = owns(k, i), on = me[k] === i && ok, b = card(k, i, on ? 'In uso' : ok ? 'Tuo' : 'Livello ' + (j + 1), on, (ok ? '' : 'lock ') + (pv && pv.k === k && pv.i === i ? 'see' : ''));
+    b.onclick = () => { pv = { k, i }; stP.length = 0; if (ok) { me[k] = on ? 0 : i; saveMe(); } tone(ok ? 520 : 330, .1, 'triangle', .1, ok ? 700 : 300); closet(true); G.children[j].focus({ preventScroll: true }); }; return b;
   }));
-  if (keep) [G.scrollLeft, G.scrollTop] = pos; else { G.scrollTop = 0; G.scrollLeft = road ? Math.max(0, (Math.min(lv.l, PASS.length - 1) - .8) * 112) : 0; }
-  if (road) $('aM').replaceChildren(...missions().map(id => { const v = me.m.v[id] || 0, max = MIS[id][1], l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = MIS[id][0]; s.textContent = v >= max ? 'Fatta' : (max > 1 ? v + '/' + max + ', ' : '') + '+' + PRIZE; l.style.setProperty('--p', v / max * 100 + '%'); l.className = v >= max ? 'ok' : ''; l.append(b, s); return l; }));
+  G.scrollLeft = keep ? pos : Math.max(0, (Math.min(lv.l, PASS.length - 1) - .8) * 112);
+  $('aM').replaceChildren(...missions().map(id => { const v = me.m.v[id] || 0, max = MIS[id][1], l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = MIS[id][0]; s.textContent = v >= max ? 'Fatta' : (max > 1 ? v + '/' + max + ', ' : '') + '+' + PRIZE; l.style.setProperty('--p', v / max * 100 + '%'); l.className = v >= max ? 'ok' : ''; l.append(b, s); return l; }));
   caption();
 }
-function wardrobe(t) { audio(); mode = 'menu'; tab = t; pv = null; stP.length = 0; show('pArm'); closet(); me.seen = level().l + me.q.length; saveMe(); }
-$('bArm').onclick = () => wardrobe('s'); $('bPass').onclick = () => wardrobe('p');
-$('aT').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; pv = null; closet(); } };
-$('aG').addEventListener('wheel', e => { if (tab === 'p' && !e.deltaX) { $('aG').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+// L'armadio: chi corre al centro, attorno quello che indossa, sotto le cose che hai gia'.
+const SLOT = { s: 'Skin', h: 'Cappello', f: 'Viso', b: 'Schiena', t: 'Scia' }, MANY = { s: 'Skin', h: 'Cappelli', f: 'Viso', b: 'Schiena', t: 'Scie' };
+let shut = false, nu = [], kick = 0, spark = [], came = null;
+const mineOf = k => SETS[k].map((_, i) => i).filter(i => i && owns(k, i)).sort((a, b) => (rarity(k, b) % 5) - (rarity(k, a) % 5) || b - a);
+const cur = k => owns(k, me[k]) ? me[k] : 0;
+function hop(k, i) { kick = 1; stP.length = 0; const t = i ? rarity(k, i) : 0, n = calm ? 0 : 8 + (t % 5) * 7; for (let j = 0; j < n; j++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 2.4; spark.push({ x: 0, y: -18, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .05, r: 1 + Math.random() * 1.6, col: j % 3 ? RC[t] : '#fff', t: 34, k: 7 }); } }
+function locker(keep) {
+  const G = $('kG'), pos = G.scrollLeft, own = mineOf(tab), off = SETS[tab].map((_, i) => i).filter(i => i && !owns(tab, i)); cards = [];
+  for (const b of document.querySelectorAll('#kV [data-t]')) { const k = b.dataset.t, i = cur(k), c = b.querySelector('canvas'); b.setAttribute('aria-pressed', k === tab); b.style.setProperty('--c', i ? RC[rarity(k, i)] : '#ffffff55'); b.classList.toggle('none', !i); b.classList.toggle('nu', nu.some(a => a[0] === k)); b.setAttribute('aria-label', SLOT[k] + ': ' + SETS[k][i].n); c.it = { k, i }; paint(c); if (i && rarity(k, i) >= 2) cards.push(c); }
+  if (!off.length) shut = false; const a = pv && pv.k === tab ? pv.i : cur(tab), t = a ? rarity(tab, a) : 0;
+  $('kN').textContent = a ? SETS[tab][a].n : tab === 's' ? 'Colore a sorpresa' : tab === 't' ? 'Nessuna scia' : 'Niente addosso'; $('kR').hidden = !a; $('kR').textContent = RARE[t]; $('kR').style.background = RC[t];
+  $('kD').textContent = owns(tab, a) ? '' : SETS[tab][a].q ? SETS[tab][a].d : 'Si sblocca al livello ' + (passAt(tab, a) + 1) + ' del pass';
+  $('kT').textContent = shut ? 'Da sbloccare' : MANY[tab] + ', ne hai ' + own.length; $('kB').hidden = !off.length; $('kB').textContent = shut ? 'Torna ai tuoi' : 'Da sbloccare: ' + off.length;
+  const put = i => { const on = cur(tab) === i, ok = owns(tab, i), b = card(tab, i, on ? 'In uso' : ok ? nu.includes(tab + i) ? 'Nuovo' : 'Indossa' : SETS[tab][i].q ? 'Impresa' : 'Livello ' + (passAt(tab, i) + 1), on, (ok ? '' : 'lock ') + (nu.includes(tab + i) ? 'new ' : '') + (!ok && a === i ? 'see' : ''));
+    b.onclick = () => { if (ok) { me[tab] = i; pv = null; nu = nu.filter(x => x !== tab + i); saveMe(); hop(tab, i); tone(mus ? mus.chord(3) : 520, .16, 'triangle', .12); tone(mus ? mus.chord(5) : 780, .2, 'triangle', .1, undefined, .07); } else { pv = { k: tab, i }; stP.length = 0; tone(330, .1, 'triangle', .08, 300); } locker(true); [...G.children].find(x => x.dataset.i === String(i))?.focus({ preventScroll: true }); }; b.dataset.i = i; return b; };
+  const kids = (shut ? off : [...own, 0]).map(put);
+  if (!shut && !own.length) { const b = document.createElement('button'), n = document.createElement('b'), l = passAt(tab, off.filter(i => !SETS[tab][i].q)[0]); b.className = 'tip'; n.textContent = 'Il primo arriva al livello ' + (l + 1) + '. Guarda il pass'; b.append(n); b.onclick = () => road('pArm'); kids.unshift(b); }
+  G.className = shut ? 'deck small' : 'deck'; G.replaceChildren(...kids); G.scrollLeft = keep ? pos : 0;
+  if (!keep && !shut) { const e = G.querySelector('[aria-pressed=true]'); if (e) G.scrollLeft = e.offsetLeft - G.clientWidth / 2 + 56; }
+}
+function wardrobe() { audio(); mode = 'menu'; pv = null; shut = false; stP.length = spark.length = 0; nu = me.nu || []; me.nu = []; me.seen = level().l + me.q.length; saveMe(); if (nu.length) tab = nu[nu.length - 1][0]; show('pArm'); locker(); }
+function road(f) { audio(); mode = 'menu'; came = f; pv = null; stP.length = 0; show('pRoad'); closet(); }
+$('bArm').onclick = wardrobe; $('bPass').onclick = () => road(null); $('vArm').onclick = wardrobe; $('vNo').onclick = () => came ? wardrobe() : home();
+$('kV').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; pv = null; shut = false; stP.length = 0; return locker(); } if (e.target === $('kS')) { hop('s', cur('s')); sfx('jump', 'cimitero'); } };
+$('kB').onclick = () => { shut = !shut; pv = null; locker(); };
+$('kMix').onclick = () => { for (const k in SETS) { const o = mineOf(k); if (o.length) me[k] = pick(o); } pv = null; saveMe(); hop('s', cur('s')); [2, 4, 6].forEach((x, i) => tone(mus ? mus.chord(x) : 440 + x * 90, .14, 'triangle', .1, undefined, i * .06)); locker(); };
+for (const id of ['aG', 'kG']) $(id).addEventListener('wheel', e => { if (!e.deltaX) { $(id).scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 function showcase() { // un fotogramma delle vetrine aperte
-  if (!$('pArm').hidden) {
-    const lk = worn(); let t = owns('t', me.t) ? me.t : 0; if (pv) pv.k === 't' ? t = pv.i : lk[pv.k] = pv.i; const tier = pv && pv.i ? rarity(pv.k, pv.i) : 0, c = $('aS');
-    puffs(stP, t); podium(c, c.clientWidth, c.clientHeight, 1.75, { look: lk, parts: stP, run: true, floor: true, rays: tier > 1, tier, foot: .84 });
-    if (!calm) { const G = $('aG'), a = G.scrollLeft - 110, b = a + G.clientWidth + 220, u = G.scrollTop - 150, d = u + G.clientHeight + 300; for (const q of cards) { const e = q.parentNode; if (e.offsetLeft > a && e.offsetLeft < b && e.offsetTop > u && e.offsetTop < d) paint(q); } }
+  if (!$('home').hidden && ads.length) posters();
+  const arm = !$('pArm').hidden; if (arm || !$('pRoad').hidden) {
+    const lk = worn(); let t = cur('t'); if (pv) pv.k === 't' ? t = pv.i : lk[pv.k] = pv.i; const c = $(arm ? 'kS' : 'aS'), w = c.clientWidth, h = c.clientHeight; puffs(stP, t);
+    if (arm) { // il riflettore prende il colore della cosa piu' rara che hai addosso
+      let tier = 0; for (const k of 'shfb') if (lk[k]) tier = Math.max(tier, rarity(k, lk[k]) % 5); if (t) tier = Math.max(tier, rarity('t', t)); kick = Math.max(0, kick - .045); const u = 1 - kick, y = kick ? -Math.sin(Math.min(1, u * 1.25) * Math.PI) * 20 : 0;
+      puffs(spark); podium(c, w, h, Math.min(h / 90, w / 108), { look: lk, parts: [...stP, ...spark], run: true, floor: true, rays: true, tier, foot: .87, y: calm ? 0 : y, sq: calm ? 0 : kick ? Math.sin(u * 9) * .22 * kick : 0 });
+    } else { const tier = pv && pv.i ? rarity(pv.k, pv.i) : 0; podium(c, w, h, 1.75, { look: lk, parts: stP, run: true, floor: true, rays: tier > 1, tier, foot: .84 }); }
+    if (!calm) { const G = $(arm ? 'kG' : 'aG'), a = G.scrollLeft - 110, b = a + G.clientWidth + 220; for (const q of cards) { const e = q.parentNode; if (e.parentNode !== G || e.offsetLeft > a && e.offsetLeft < b) paint(q); } }
   }
   if (gift) { const c = $('gS'), lk = worn(); if (gift.k !== 't') lk[gift.k] = gift.i; puffs(stP, gift.k === 't' ? gift.i : 0); const k = calm ? 1 : Math.min(1, ++giftT / 26), pop = k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 9) : 1; podium(c, c.clientWidth, c.clientHeight, 2.5 * Math.max(.05, pop), { look: lk, parts: stP, run: true, floor: true, rays: true, tier: rarity(gift.k, gift.i), foot: .8 }); }
   else if (gifts.length && performance.now() > giftAt && !['play', 'parade'].includes(mode) && !(co && co.roll)) unwrap();
@@ -332,7 +371,7 @@ function unwrap() {
   [0, 4, 7, 12, 16, 19, 24].slice(0, 3 + Math.min(4, t)).forEach((s, i) => tone(392 * 2 ** (s / 12), .3 + t * .08, 'triangle', .12, undefined, i * .09)); if (t >= 3 && navigator.vibrate) try { navigator.vibrate([30, 40, 90]); } catch {}
   $('gOk').focus({ preventScroll: true });
 }
-$('gWear').onclick = () => { if (gift) { me[gift.k] = gift.i; saveMe(); } unwrap(); }; $('gOk').onclick = () => unwrap();
+$('gWear').onclick = () => { if (gift) { me[gift.k] = gift.i; saveMe(); } unwrap(); if (!$('pArm').hidden) locker(); }; $('gOk').onclick = () => unwrap();
 $('aNo').onclick = home;
 $('tOk').onclick = () => { if (back) show(back); else { hidePanels(); $('dead').hidden = false; } };
 $('menu').onclick = goBack;
@@ -342,13 +381,13 @@ $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id);
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
 function goBack() {
   if (gift) return unwrap();
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pArm', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {
