@@ -10,7 +10,7 @@ await p.locator('#aG button').nth(49).tap();await p.waitForTimeout(700);await p.
 ok('provare un oggetto bloccato non lo indossa',await p.evaluate(()=>__t.me.s===9));ok('dice quanto manca',/Livello 50, mancano 6000 anime/.test(await p.textContent('#aP')));
 await p.tap('#vNo');await p.tap('#bArm');await p.waitForTimeout(500);await p.screenshot({path:O+'/p_arm.png'});
 ok('prima le cose che hai',await p.locator('#kG .lock').count()===0&&/Oro/.test(await p.locator('#kG button').first().textContent()));
-await p.tap('#kB');ok('le bloccate stanno a parte',await p.locator('#kG button:not(.lock)').count()===0);await p.locator('#kG button').last().tap();ok('provarne una non la indossa',await p.evaluate(()=>__t.me.s===9)&&/livello 50/.test(await p.textContent('#kD')));await p.waitForTimeout(300);await p.screenshot({path:O+'/p_lock.png'});await p.tap('#aNo');
+await p.tap('#kB');ok('le bloccate stanno a parte',await p.locator('#kG button:not(.lock)').count()===0);await p.locator('#kG [data-i="17"]').tap();ok('provarne una non la indossa',await p.evaluate(()=>__t.me.s===9)&&/livello 50/.test(await p.textContent('#kD')));await p.waitForTimeout(300);await p.screenshot({path:O+'/p_lock.png'});await p.tap('#aNo');
 await p.evaluate(()=>__t.earn(6000));await p.tap('#bArm');ok('novità segnate',await p.locator('#kG .new').count()>0);
 for(const[t,n]of[['t',8],['s',17],['b',6],['f',5],['h',20]]){await p.tap(`[data-t=${t}]`);await p.locator(`#kG [data-i="${n}"]`).tap()}
 ok('indossati',await p.evaluate(()=>[__t.me.s,__t.me.b,__t.me.f,__t.me.h,__t.me.t].join()==='17,6,5,20,8'));await p.waitForTimeout(900);await p.screenshot({path:O+'/p_full.png'});

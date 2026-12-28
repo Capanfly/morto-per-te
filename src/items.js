@@ -2,7 +2,7 @@
 const SKINS = [
   { n: 'Misto' }, { n: 'A pois' }, { n: 'Zebra' }, { n: 'Anguria' }, { n: 'Mummia' }, { n: 'Scheletro' },
   { n: 'Lava' }, { n: 'Galassia' }, { n: 'Arlecchino' }, { n: 'Oro massiccio' },
-  { n: 'Zombie' }, { n: 'Robot' }, { n: 'Ghiaccio' }, { n: 'Discoteca' }, { n: 'Arcobaleno' }, { n: 'Neon' }, { n: 'Buco nero' }, { n: 'La Morte' }];
+  { n: 'Zombie' }, { n: 'Robot' }, { n: 'Ghiaccio' }, { n: 'Discoteca' }, { n: 'Arcobaleno' }, { n: 'Neon' }, { n: 'Buco nero' }, { n: 'La Morte' }, { n: 'Impossibile', q: 'imp', r: 4, d: 'Finisci L’Impossibile' }];
 const HATS = [
   { n: 'Niente' }, { n: 'Cono stradale' }, { n: 'Cilindro' }, { n: 'Fungo' }, { n: 'Pentola' }, { n: 'Elica' }, { n: 'Cactus' }, { n: 'Torta' }, { n: 'Lumino' },
   { n: 'Corona', q: 'min', d: 'Finisci un livello con il minimo di morti' }, { n: 'Aureola', q: 'cento', d: 'Muori 100 volte' },
@@ -19,7 +19,7 @@ const PASS = [['h', 1], ['s', 1], ['t', 1], ['h', 2], ['s', 2], ['h', 3], ['s', 
 const cost = i => i < 20 ? 40 + 8 * i : 200;
 const RARE = ['Comune', 'Raro', 'Epico', 'Leggendario', 'Mitico', 'Impresa'];
 const passAt = (k, i) => PASS.findIndex(a => a[0] === k && a[1] === i);
-const rarity = (k, i) => { if (SETS[k][i].q) return 5; const l = passAt(k, i); return l < 10 ? 0 : l < 20 ? 1 : l < 35 ? 2 : l < 49 ? 3 : 4; };
+const rarity = (k, i) => { if (SETS[k][i].q) return SETS[k][i].r || 5; const l = passAt(k, i); return l < 10 ? 0 : l < 20 ? 1 : l < 35 ? 2 : l < 49 ? 3 : 4; };
 
 // Motivo del corpo: disegnato dentro la sagoma, gia' ritagliata (x -11..11, y -31..-5).
 function coat(g, s, t = 0) {
@@ -42,9 +42,10 @@ function coat(g, s, t = 0) {
   if (s === 14) for (let y = 0; y < 15; y++) R(`hsl(${(y * 24 - t * 4) % 360} 95% 62%)`, [-12, -32 + y * 2, 24, 2.3]);
   if (s === 15) { R('#160726', [-12, -32, 24, 30]); const h = t * 2 % 360; S(`hsl(${h} 100% 65%)`, 1.8, [[-12, -10], [-5, -10], [-1, -14], [3, -10], [12, -10]]); S(`hsl(${h + 120} 100% 65%)`, 1.8, [[-12, -27], [-6, -27], [-4, -31]]); }
   if (s === 16) { R('#08020f', [-12, -32, 24, 30]); g.save(); g.translate(0, -18); g.rotate(-.35); for (let k = 0; k < 4; k++) { g.strokeStyle = ['#fff3c4', '#ffb400', '#ff5a2c', '#8b2cff'][k]; g.lineWidth = 2.2 - k * .3; g.beginPath(); const a = t * (.12 - k * .02) + k; g.ellipse(0, 8, 8 + k * 3, 2.4 + k * 1.5, 0, a, a + 4.6); g.stroke(); } g.restore(); O('#fff', [-7, -27, .8], [9, -29, .9], [-9, -19, .7]); }
+  if (s === 18) { R('#0d0616', [-12, -32, 24, 30]); g.save(); g.translate(0, -18); g.rotate(t * .035); for (let k = 0; k < 6; k++) { g.fillStyle = `hsl(${k * 60 + t * 3} 100% 58%)`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 20, k * 1.047, k * 1.047 + .5); g.fill(); } g.restore(); O('#0d0616', [2.5, -21, 8.5]); const z = Math.floor(t / 7); for (let k = 0; k < 3; k++) { const y = -30 + (z * 7 + k * 11) % 24; R(k % 2 ? '#00f0ff' : '#ff2a6d', [-12 + (z * 5 + k * 9) % 12, y, 11, 1.8]); } }
   if (s === 17) { const q = g.createLinearGradient(0, -31, 0, -5); q.addColorStop(0, '#3a1f5c'); q.addColorStop(1, '#0b0414'); R(q, [-12, -32, 24, 30]); g.fillStyle = '#05010a'; g.beginPath(); g.ellipse(2.5, -20, 8.5, 8.5, 0, 0, 7); g.fill(); S('#6a45a8', 1.3, [[-7, -10], [-8, -4]], [[-1, -9], [-1, -4]], [[6, -10], [7, -4]]); }
 }
-const EYE = { 15: '#7dfcff', 16: '#fff6d8', 17: '#7dffb0' }, EDGE = { 15: '#ff4fd8', 16: '#ffb46b', 17: '#a87bff' };
+const EYE = { 18: '#ffffff', 15: '#7dfcff', 16: '#fff6d8', 17: '#7dffb0' }, EDGE = { 18: '#fff6ee', 15: '#ff4fd8', 16: '#ffb46b', 17: '#a87bff' };
 let glowK = 1; // nelle schede piccole gli aloni si stringono
 function glow(g, x, y, r, c, a = 1) { r *= glowK; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, c[0] === '#' ? c + '00' : c.replace('hsl(', 'hsla(').replace(/ /g, ', ').replace(')', ', 0)')); const o = g.globalAlpha; g.globalAlpha = o * a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = o; }
 function flame(g, x, y, w, h, t, c) { const k = Math.sin(t * .4 + x) * w * .35; g.fillStyle = c; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w * .6, y - h * .5, x + k, y - h * (.85 + .15 * Math.sin(t * .55 + x * 2))); g.quadraticCurveTo(x + w * .6, y - h * .5, x + w / 2, y); g.closePath(); g.fill(); }
@@ -56,6 +57,7 @@ function behind(g, K, t, col) {
   if (s === 15) glow(g, 0, -18, 38, `hsl(${t * 2 % 360} 100% 60%)`, .7 + .2 * Math.sin(t * .1));
   if (s === 16) { glow(g, 0, -18, 40, '#ff7a1a', .75); g.save(); g.translate(0, -17); g.rotate(-.35); g.strokeStyle = '#ffd27a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, 25, 6.5, 0, 0, 7); g.stroke(); g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = t * .07 + i * 1.57; g.beginPath(); g.arc(Math.cos(a) * 25, Math.sin(a) * 6.5, 1.8, 0, 7); g.fill(); } g.restore(); }
   if (s === 17) { glow(g, 0, -20, 46, '#9a5cff', .85); for (let i = 0; i < 5; i++) flame(g, -14 + i * 7, -3, 12, 30 + 9 * Math.sin(i * 2.1 + t * .08), t + i * 9, '#8a4bff88'); for (let i = 0; i < 7; i++) { const a = (t * .55 + i * 23) % 50, z = 1 - a / 50; g.fillStyle = '#7dffc0'; g.beginPath(); g.arc(Math.sin(i * 4.3) * 21 + Math.sin(a * .15 + i) * 4, -4 - a, 2.6 * z, 0, 7); g.fill(); } }
+  if (s === 18) { glow(g, 0, -18, 42, `hsl(${t * 3 % 360} 100% 60%)`, .9); for (let i = 0; i < 6; i++) { const a = t * .05 + i * 1.047, u = i % 2 ? 1 : -1; g.save(); g.translate(Math.cos(a * u) * 23, -18 + Math.sin(a * u) * 23); g.rotate(a * 2); g.fillStyle = ['#ff2a6d', '#00f0ff', '#ffe03d'][i % 3]; g.fillRect(-2.6, -2.6, 5.2, 5.2); g.restore(); } }
   const both = f => { for (const d of [-1, 1]) { g.save(); g.scale(d, 1); f(d); g.restore(); } };
   if (b === 1) { const w = q => Math.sin(t * .16 + q) * 3; for (const [c, k] of [[ink, 1], ['#d92d3a', 0]]) { g.fillStyle = c; g.strokeStyle = ink; g.lineWidth = 2.4; g.beginPath(); g.moveTo(4, -26); g.quadraticCurveTo(-18, -27, -33, -17 + w(0)); g.quadraticCurveTo(-29, -9 + w(1), -31, -1 + w(2)); g.quadraticCurveTo(-18, -3 + w(1), -4, -5); g.closePath(); g.fill(); if (k) g.stroke(); } g.strokeStyle = '#ffc21f'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-32, -15 + w(0)); g.quadraticCurveTo(-28, -9 + w(1), -30, -3 + w(2)); g.stroke(); }
   if (b === 2 || b === 5) both(() => { const big = b === 5 ? 1.32 : 1, f = Math.sin(t * .13) * .2; g.translate(6, -20); g.rotate(f); g.scale(big, big); g.fillStyle = b === 5 ? '#c2202f' : '#6a3fa0'; g.strokeStyle = ink; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 2); g.lineTo(9, -15); g.quadraticCurveTo(22, -14, 27, -3); g.quadraticCurveTo(20, -3, 18, 4); g.quadraticCurveTo(13, 0, 10, 7); g.quadraticCurveTo(6, 3, 0, 8); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = b === 5 ? '#ffc21f' : '#a77be0'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(9, -14); g.lineTo(24, -5); g.moveTo(9, -14); g.lineTo(17, 2); g.moveTo(9, -14); g.lineTo(10, 4); g.stroke(); if (b === 5) { g.fillStyle = '#ffe98a'; g.beginPath(); g.moveTo(7, -15); g.lineTo(9, -22); g.lineTo(12, -15); g.fill(); } });
