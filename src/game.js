@@ -126,6 +126,9 @@ function home() {
   if (co) coLeave();
   mode = 'home'; group = lone = false; hidePanels(); $('home').hidden = false; $('hud').hidden = true; if (mus) { mus.rise(); mus.volume(snd ? 0 : 1); }
   load(today()); p = ENG.spawn(); q = { ...p }; name = 'Ugo'; look = anyLook(); badge(); bmem = { hold: 0 }; body = null; cam.x = p.x; demo = 0; hAct = 0;
+  record();
+}
+function record() {
   const b = store.get('best2.' + today()); $('rec').textContent = 'Giorno ' + today() + (b ? '. Il tuo record: ' + pl(b) + ', minimo ' + L.toll : '. Minimo possibile: ' + pl(L.toll)) + (store.get('solo2') ? '. Solitario: ' + store.get('solo2') + ' m' : '') + (store.get('chi') ? '. Giochi come ' + store.get('chi') : '');
 }
 let apex = false, lone = false, best1 = 0, tour = false, deco = [], acts = -1, actT = 0, hAct = 0;
@@ -162,7 +165,19 @@ function lost(why) { // fine di una corsa in solitario
 }
 // Il nome si prenota online la prima volta che c'e' rete; se e' occupato se ne sceglie un altro dalla classifica.
 let taken = false;
-async function enroll() { const n = store.get('chi'); if (!n) return false; if (store.get('claimed') === n) return true; const ok = await ONLINE.claim(n); taken = !ok; return ok; }
+const ALIAS = ['Fantasma', 'Teschio', 'Zombie', 'Vampiro', 'Mummia', 'Scheletro', 'Becchino', 'Spettro', 'Zucca', 'Corvo', 'Ragno', 'Gufo', 'Lapide', 'Ossobuco', 'Cripta'];
+function invent() { store.set('chi', pick(ALIAS) + ' ' + (100 + Math.floor(Math.random() * 9900))); store.set('inv', 1); } // chi salta il nome ne riceve uno
+let enrolling = null;
+const enroll = () => enrolling = enrolling || (async () => {
+  for (let i = 0; i < 6; i++) {
+    const n = store.get('chi'); if (!n) return false; if (store.get('claimed') === n) return true;
+    if (await ONLINE.claim(n)) { taken = false; return true; }
+    if (!store.get('inv')) { taken = true; return false; } invent(); // un nome inventato gia' preso si cambia da solo
+  }
+  return false;
+})().finally(() => enrolling = null);
+// Nome prenotato e risultati in sospeso spediti appena si apre il gioco, senza aspettare una partita.
+function checkIn() { if (ONLINE.on && store.get('chi')) enroll().then(ok => { if (mode === 'home') { if (!ok && taken) return askName(home, '«' + store.get('chi') + '» è già preso. Scegline un altro per entrare in classifica.'); record(); } if (ok) return ONLINE.sync(); }).catch(() => {}); }
 function win() {
   if (lone) { if (mus) mus.finale(8); quest('km5'); burst(p.x, p.y - 20, '#ffe03d', 60, 11); return lost('Cinque chilometri con una vita sola. E sei ancora in piedi.'); }
   if (mode === 'home') { tour = true; mode = 'homeDead'; wait = 1; return; }
@@ -244,14 +259,14 @@ $('wCopy').onclick = () => copy($('wCopy'), shareText());
 $('wRe').onclick = () => { load(L.id); life(freshName()); };
 // ---------- Nome e classifica ----------
 let after = home;
-function askName(next, msg = '') { mode = 'menu'; after = next; $('chi').value = store.get('chi') || ''; err('cErr', msg); $('cGo').disabled = false; show('pName'); }
+function askName(next, msg = '') { mode = 'menu'; after = next; $('chi').value = store.get('chi') || ''; err('cErr', msg); $('cGo').disabled = false; $('cNo').textContent = store.get('chi') ? 'Annulla' : 'Salta, inventalo tu'; show('pName'); }
 $('cGo').onclick = async () => {
   const n = $('chi').value.normalize('NFC').replace(/\s+/g, ' ').trim();
   if (!/^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ _.-]{1,13}$/.test(n)) return err('cErr', 'Da 2 a 14 caratteri: lettere, numeri, spazi, punto o trattino.');
   if (ONLINE.on) { $('cGo').disabled = true; let ok = true; try { ok = await ONLINE.claim(n); } catch {} $('cGo').disabled = false; if (!ok) return err('cErr', '«' + n + '» è già preso. Prova con un altro nome.'); } // senza rete si prenota piu' tardi
-  taken = false; store.set('chi', n); after();
+  taken = false; store.set('inv', null); store.set('chi', n); after(); checkIn();
 };
-$('cNo').onclick = () => { store.set('dopo', 1); after(); };
+$('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
   mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', unit = m => day ? pl(m) : m + ' m', mine = day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
@@ -747,6 +762,6 @@ $('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(f
 $('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
 APP.onchange(appBtns); appBtns();
 
-addEventListener('resize', size); size(); sndLabel(); home(); if (!coLink() && !store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
+addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && store.get('dopo')) { invent(); record(); } if (!coLink() && !store.get('chi')) askName(home); else checkIn(); requestAnimationFrame(frame);
 window.__t = { get co() { return co; }, press: v => coPress(v), get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn, flushNews, missions, bump };
 }
