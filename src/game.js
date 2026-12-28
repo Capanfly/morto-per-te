@@ -277,12 +277,12 @@ $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id);
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
 function goBack() {
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pArm', 'pTop', 'pApp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pArm', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {
@@ -469,7 +469,7 @@ function frame(t) {
 // ---------- Legati: in cordata, ognuno dal suo telefono ----------
 const COL = ['#ffe03d', '#6db4ff', '#ff8fc4', '#9be24a'], LATE = 75, FAR = 25000;
 const cad = n => n === 1 ? '1 caduta' : n + ' cadute', duoBest = () => store.get('duo') || {}, duoOpen = () => { let i = 0; while (duoBest()[i] !== undefined) i++; return Math.min(i, DUO.count - 1); };
-$('bDuo').hidden = !ONLINE.rt;
+$('bSoon').hidden = !!ONLINE.rt; // senza il database in tempo reale il tasto annuncia la novita'
 function coOpen(code = '') {
   audio(); if (!store.get('chi')) return askName(() => store.get('chi') ? coOpen(code) : home(), 'Per giocare insieme serve un nome.');
   mode = 'menu'; err('dErr', ''); $('dCode').value = code; $('dNew').disabled = $('dJoin').disabled = false; show('pDuo'); if (code) $('dJoin').click();
@@ -496,7 +496,7 @@ function coRoom() { // pannello della stanza
   const top = duoOpen(); $('rV').replaceChildren(...DUO.LEVELS.map((v, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = v.n; b.setAttribute('aria-label', 'Livello ' + (i + 1) + ', ' + v.n); b.setAttribute('aria-pressed', i === co.lv); b.disabled = !co.host || i > top; b.onclick = () => { co.lv = i; coSend(); coRoom(); }; return b; }));
   $('rV').hidden = $('rGo').hidden = !co.host; $('rGo').disabled = !ok; $('rN').textContent = 'Livello ' + (co.lv + 1) + ': ' + DUO.LEVELS[co.lv].n + '. ' + (co.host ? duoBest()[co.lv] !== undefined ? 'Il vostro record: ' + cad(duoBest()[co.lv]) + '.' : '' : 'Fa partire ' + (boss ? boss.n : 'chi ospita') + '.');
 }
-$('bDuo').onclick = () => coOpen(); $('dNo').onclick = home; $('rNo').onclick = home;
+$('bDuo').onclick = () => { if (ONLINE.rt) return coOpen(); audio(); mode = 'menu'; show('pSoon'); }; $('oNo').onclick = home; $('oGo').onclick = () => solo(today()); $('dNo').onclick = home; $('rNo').onclick = home;
 $('dNew').onclick = () => coEnter((n, h) => NET.create(n, h));
 $('dJoin').onclick = () => { const c = $('dCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!NET.valid(c)) return err('dErr', 'Il codice ha 5 caratteri. Controllalo.'); coEnter((n, h) => NET.join(c, n, h)); };
 $('rShare').onclick = async e => {
