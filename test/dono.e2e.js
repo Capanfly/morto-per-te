@@ -1,7 +1,9 @@
 // Premio di accesso, bara misteriosa, premi in palio nelle classifiche
 process.on('unhandledRejection',x=>{console.log('NO  CRASH',x.message.slice(0,300));process.exit(1)});
 const {chromium,devices}=require('playwright');(async()=>{const O=process.argv[2]||'/tmp',b=await chromium.launch(),e=[];let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n)};
-const U='file://'+__dirname+'/'+(require('fs').existsSync(__dirname+'/dist')?'dist':'..')+'/index.html';
+
+// via http come il sito: da file:// Chromium a volte legge la memoria prima che sia pronta
+const F=require('fs'),H=F.readFileSync(__dirname+'/'+(F.existsSync(__dirname+'/dist')?'dist':'..')+'/index.html'),srv=require('http').createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(H)});await new Promise(k=>srv.listen(0,k));const U='http://127.0.0.1:'+srv.address().port+'/';
 const open=async(o,ls)=>{const p=await(await b.newContext(o)).newPage();p.setDefaultTimeout(6000);p.on('pageerror',x=>{e.push(x.message);if(e.length<3)console.log(x.stack.slice(0,300))});await p.addInitScript(l=>{if(!sessionStorage.x){sessionStorage.x=1;for(const k in l)localStorage['mpt.'+k]=JSON.stringify(l[k])}},{chi:'Prova',...ls});await p.goto(U);await p.waitForTimeout(250);return p};
 const I=devices['iPhone 13'],me={xp:100,dead:3,modi:[],day:1,streak:0,q:[],s:0,h:0,t:0,f:0,b:0,seen:0};
 const n=await open(I,{});ok('chi è nuovo non trova finestre',!await n.isVisible('#pDono')&&await n.evaluate(()=>document.getElementById('bDono').classList.contains('due')));await n.screenshot({path:O+'/g_home.png'});await n.tap('#bDono');ok('ma può ritirare dal tasto',await n.isVisible('#yG.day .now'));await n.tap('#yGo');ok('15 anime',await n.evaluate(()=>__t.me.xp)===15);
