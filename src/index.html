@@ -30,7 +30,9 @@ label{font-weight:700;display:block}label>*{margin-top:5px;font-weight:500}
 #fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;width:0}
 #bar i{position:absolute;top:-3px;width:4px;height:18px;border-radius:2px;background:#fff;margin-left:-2px}
 #home{position:fixed;left:0;right:0;top:0;padding:max(5vh,20px) 20px 0;text-align:center;display:grid;justify-items:center;gap:12px}
-#home h1{font-size:clamp(46px,11vw,104px);color:var(--ink)}
+#brand{display:flex;align-items:center;justify-content:center;gap:.28em;font-size:clamp(46px,11vw,104px)}#home h1{font-size:1em;color:var(--ink)}#logo{flex:none;width:1.25em;height:1.25em;border-radius:.28em;box-shadow:0 0 0 .06em #2d1033,0 .1em 0 .06em #1b0822}
+@media(prefers-reduced-motion:no-preference){.su{animation:su 2.6s infinite}@keyframes su{0%,68%,100%{transform:none}76%{transform:translateY(-46px)}84%{transform:none}89%{transform:translateY(-14px)}94%{transform:none}}}
+@media(max-width:480px){#brand{text-align:left;margin-right:36px;gap:14px}#logo{width:1.95em;height:1.95em}#home h1{max-width:3.8em}}@media(max-width:350px){#brand{font-size:40px;gap:10px;margin-right:44px}}
 #home p{font-size:18px;font-weight:700;max-width:32em;text-wrap:balance}
 .night #n,.night #home h1,.night #home>p,.night #home small{color:#fff6ee}.night #bar{background:#fff6ee55}.night #fill{background:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -81,7 +83,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 #tL{max-height:42vh}#tL li{padding:9px 10px}#tL li span:first-child{width:2.2em;font-weight:800}#tL .me{background:var(--acc);border-radius:10px}#wR:empty,#tS:empty{display:none}#dR{font-weight:800}
 .err{color:#b3142a;font-weight:700}
 @media(max-width:560px){#hud{flex-wrap:wrap;gap:8px}#n{flex:1}#bar{order:9;flex:0 0 100%}}
-@media(max-height:480px){#home{gap:7px;padding-top:12px}#home h1{font-size:44px}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
+@media(max-height:480px){#home{gap:7px;padding-top:12px}#brand{font-size:38px}#logo{width:1.1em;height:1.1em}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
 #bApp{flex:1 1 100%;max-width:310px}#iL{margin:0;padding:0 0 0 1.4em;display:grid;gap:10px}#iL{list-style:decimal}#iL li{display:list-item;padding:0;border:0}
 #bDay{flex:1 1 100%;max-width:310px}@media(max-width:350px){#home .row button{min-width:132px;padding:10px 6px}}
 #dCode{text-transform:uppercase;font-weight:800;letter-spacing:.2em;text-align:center;font-size:20px}
@@ -92,7 +94,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 </style></head><body>
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
-<div id="home"><button id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
+<div id="home"><button id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><div id="brand"><svg id="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#ff6a55"/><circle cx="256" cy="230" r="172" fill="#ffe03d"/><path d="M0 408H512V512H0z" fill="#2d1033"/><g stroke="#2d1033" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><rect x="122" y="318" width="268" height="98" rx="49" fill="#b79cff"/><path d="M322 350l26 26m0-26l-26 26" fill="none"/></g><g class="su"><g stroke="#2d1033" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M226 292v24m60-24v24" fill="none" stroke-width="20"/><rect x="180" y="112" width="152" height="184" rx="76" fill="#fff6ee"/></g><ellipse cx="248" cy="188" rx="12" ry="19" fill="#2d1033"/><ellipse cx="296" cy="188" rx="12" ry="19" fill="#2d1033"/></g></svg><h1>Morto per te</h1></div><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
 <div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bPass"><canvas id="hS" aria-hidden="true"></canvas><span><b>Pass <i id="hL"></i></b><small id="hN"></small><span class="track"><span id="hF"></span></span></span></button><button id="bSolo">Solitario</button><button id="bDuo">Legati, da 2 a 4<span id="bSoon" hidden>Arriva presto</span></button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm"><canvas id="aB" aria-hidden="true"></canvas><span id="aN">Armadio</span></button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><div class="xp" id="dX"></div><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
