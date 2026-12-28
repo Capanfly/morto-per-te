@@ -273,17 +273,18 @@ $('cFun').onclick = () => { let n; do n = funny(); while (n === $('chi').value);
 $('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
-  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', unit = m => day ? pl(m) : m + ' m', mine = day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
+  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', hard = board === 'imp', unit = m => hard ? (m > 999 ? 'Battuto in ' + (100000 - m) : (m / 10).toFixed(1).replace('.', ',') + '%') : day ? pl(m) : m + ' m', mine = hard ? ONLINE.imp() : day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
+  const mio = m => hard && m > 999 ? prove(100000 - m) : unit(m);
   for (const b of $('tT').children) b.setAttribute('aria-pressed', b.dataset.b === board);
-  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + unit(mine) : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
+  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = hard ? 'L’Impossibile: prima chi lo batte in meno tentativi, poi chi arriva più lontano.' : day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = hard ? 'Affronta L’Impossibile' : day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + unit(mine) : hard ? 'Non l’hai ancora affrontato.' : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
   if (!ONLINE.on) { $('tS').textContent = 'La classifica online non è ancora attiva. Il tuo risultato è salvato su questo dispositivo.'; return; }
   $('tS').textContent = 'Carico la classifica...';
   try {
     if (name) { if (await enroll()) await ONLINE.sync(); else if (my === ask && taken) return askName(ranking, '«' + name + '» è già preso. Scegline un altro per entrare in classifica.'); }
-    const b = day ? td : board === 'w' ? ONLINE.week() : 'all', l = await ONLINE.top(b), r = name && mine && !l.some(x => x.id === ONLINE.uid()) ? await ONLINE.rank(b, mine) : 0; if (my !== ask) return;
-    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.className = 'me'; $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + unit(x.m); } e.append(a, n, m); return e; }));
-    if (r) $('tMe').textContent = 'Sei in posizione ' + r + ' con ' + unit(mine); $('tS').textContent = l.length ? '' : 'Ancora nessuno. Il primo posto è libero.';
-  } catch { if (my === ask) $('tS').textContent = 'Classifica non raggiungibile. Il tuo risultato resta salvato e parte appena torna la rete.'; }
+    const b = hard ? 'imp' : day ? td : board === 'w' ? ONLINE.week() : 'all', l = await ONLINE.top(b), r = name && mine && !l.some(x => x.id === ONLINE.uid()) ? await ONLINE.rank(b, mine) : 0; if (my !== ask) return;
+    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.className = 'me'; $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + mio(x.m); } e.append(a, n, m); return e; }));
+    if (r) $('tMe').textContent = 'Sei in posizione ' + r + ' con ' + mio(mine); $('tS').textContent = l.length ? '' : 'Ancora nessuno. Il primo posto è libero.';
+  } catch (e) { if (my === ask) $('tS').textContent = hard && e.status === 403 ? 'Questa classifica si accende tra poco. Il tuo risultato è già salvato e parte da solo.' : 'Classifica non raggiungibile. Il tuo risultato resta salvato e parte appena torna la rete.'; }
 }
 $('bTop').onclick = () => { audio(); ranking(); };
 $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; ranking(); } };
@@ -291,7 +292,7 @@ $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; r
 function settings() { audio(); mode = 'menu'; $('oN').textContent = store.get('chi') || 'Nessun nome'; for (const b of $('oA').children) b.setAttribute('aria-pressed', +b.dataset.a === snd); show('pSet'); }
 $('bSet').onclick = settings; $('oBk').onclick = home; $('oCh').onclick = () => askName(settings);
 $('oA').onclick = e => { const a = e.target.dataset.a; if (a) { setSnd(+a); settings(); } };
-$('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'd' ? solo(today()) : alone();
+$('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'imp' ? impossible() : board === 'd' ? solo(today()) : alone();
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
 // ---------- Armadio ----------
@@ -655,17 +656,18 @@ function impTick() {
   const t = cur('t'); if (t && s.t % 3 === 0) trail(t, s.x - 10, s.y + s.d * 5, parts);
   if (s.dead) impDie(); else if (s.won) { im.win = 1; im.flash = 1; if (mus) mus.finale(8); }
 }
+const impSend = () => { if (ONLINE.on && store.get('chi')) enroll().then(ok => ok && ONLINE.sync()).catch(() => {}); };
 function impDie() {
   const s = im.s, k = impPct(s), o = im.o; im.end = 1; im.hold = false; shake = calm ? 0 : 13; burst(s.x, s.y, '#ffe03d', 26, 8); burst(s.x, s.y, '#fff6ee', 14, 6); tone(300, .3, 'sawtooth', .1, 45); tone(80, .25, 'square', .1, 30, .04); if (mus) mus.sink(); if (navigator.vibrate) try { navigator.vibrate(50); } catch {}
   im.why = pick(BEFFE.filter(b => b !== o.t)); o.t = im.why; im.soul = { x: s.x, y: s.y };
-  if (!im.train) { im.top = k > o.b; o.b = Math.max(o.b, k); me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
-  store.set('imp', o);
+  if (!im.train) { const bm = Math.min(999, Math.floor(s.x / IMP.L.len * 1000)), far = bm > Math.max(o.bm || 0, o.b * 10); im.top = k > o.b; o.b = Math.max(o.b, k); if (far) o.bm = bm; im.far = far; me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
+  store.set('imp', o); if (im.far) impSend();
 }
 function impWin() {
-  const o = im.o, t = im.train; if (!t) { const first = !o.w; o.b = 100; if (first) o.w = o.n; store.set('imp', o); gained = 0; quest('imp'); playedToday(); earn(first ? 300 : 50); saveMe(); flushNews(); }
+  const o = im.o, t = im.train; if (!t) { const first = !o.w; o.b = 100; if (first) o.w = o.n; store.set('imp', o); gained = 0; quest('imp'); playedToday(); earn(first ? 300 : 50); saveMe(); flushNews(); if (first) impSend(); }
   im.win = 271; im.over = true; impossible(t ? 2 : 1);
 }
-$('bImp').onclick = () => impossible(); $('xNo').onclick = home; $('xGo').onclick = () => impGo();
+$('bImp').onclick = () => impossible(); $('xNo').onclick = home; $('xGo').onclick = () => impGo(); $('xB').onclick = () => { im = null; board = 'imp'; ranking(); };
 $('xC').onclick = () => { const o = impOld(); copy($('xC'), 'L’IMPOSSIBILE, Morto per te\n' + (o.w ? '🏆 Ho fatto cadere La Morte al tentativo ' + o.w : '💀 Arrivo al ' + o.b + '% dopo ' + prove(o.n)) + '\nLa gravità si ribalta e in fondo c’è lei. Tu dove arrivi?'); };
 function impBadge() { const o = impOld(); $('hI').textContent = o.w ? 'Battuto!' : o.n ? 'Sei al ' + o.b + '%' : 'Nuovo'; }
 

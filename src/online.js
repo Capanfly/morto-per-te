@@ -8,6 +8,7 @@ const ONLINE = (() => {
   const week = () => 'w' + Math.floor((Date.now() - 345600000) / 604800000);
   const idOf = n => 'n_' + n.toLowerCase();
   const asc = b => b[0] === 'd'; // livello di oggi: vince chi ha meno morti
+  const imp = () => { const o = ls.get('imp'); return !o ? 0 : o.w ? 100000 - Math.min(9999, o.w) : Math.min(999, Math.max(o.bm || 0, o.b * 10)); }; // L'Impossibile in un numero solo: piu' alto e' meglio
   let tok = null, exp = 0;
   async function call(u, body, auth) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
@@ -35,12 +36,12 @@ const ONLINE = (() => {
   let busy = null;
   async function push() {
     const name = ls.get('claimed'), dy = ls.get('day'); if (!CFG.project || !name) return;
-    const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : [])];
+    const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : []), ['imp', imp()]];
     const old = ls.get('sentn'), redo = old && old !== name; let fine = true; // nome cambiato: si riscrivono le righe gia' mandate
     for (const [b, m] of jobs) if (redo && m || (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0))) {
       try { await commit({ update: { name: `${root}/boards/${b}/scores/${uid() || (await token(), uid())}`, fields: { name: { stringValue: name }, m: { integerValue: String(m) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }); }
-      catch (e) { if (e.status !== 403) throw e; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
-      sent[b] = m; ls.set('sent', { all: sent.all, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
+      catch (e) { if (e.status !== 403) throw e; if (b === 'imp') continue; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
+      sent[b] = m; ls.set('sent', { all: sent.all, imp: sent.imp, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
     }
     if (!redo || fine) ls.set('sentn', name);
   }
@@ -53,5 +54,5 @@ const ONLINE = (() => {
     const r = await call(`${url}/boards/${b}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'm' }, op: asc(b) ? 'LESS_THAN' : 'GREATER_THAN', value: { integerValue: String(m) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
     return +r[0].result.aggregateFields.n.integerValue + 1;
   }
-  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, sync, top, rank };
+  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, imp, sync, top, rank };
 })();

@@ -54,7 +54,7 @@ ol{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto}
 li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{flex:1;overflow-wrap:anywhere}
 #dead small.new{color:var(--acc);font-size:17px;font-weight:800;opacity:1}.note{font-size:14px}
 .track{height:14px;border-radius:9px;background:#2d103326;overflow:hidden}.track div{height:100%;background:var(--hot)}
-.tabs{display:flex;gap:6px}.tabs button{flex:1 1 auto;padding:8px 6px;font-size:15px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px}.tabs button{flex:1 1 auto;padding:8px 6px;font-size:15px}@media(max-width:360px){#tT{gap:4px}#tT button{font-size:12.5px;padding:8px 3px}}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 .deck{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 8px;touch-action:pan-x;position:relative}
 .deck button{flex:0 0 104px;min-width:0;display:grid;justify-items:center;align-content:start;padding:4px 4px 9px;border-radius:16px;font-size:14px;line-height:1.2;touch-action:pan-x;color:var(--ink);background:color-mix(in srgb,var(--c) 24%,#fff);border:3px solid transparent}
 .deck canvas{position:static;width:84px;height:84px;touch-action:pan-x}.deck i{font-style:normal;font-size:12px;font-weight:700}.deck span{font-weight:500;font-size:13px;margin-top:3px}
@@ -121,7 +121,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div class="panel" id="pWin" hidden><div><header><button class="back" id="wHome" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="wT"></h2></header><div class="row" style="align-items:end;justify-content:start"><span id="big"></span><b id="wS"></b></div><b id="wR"></b><div class="xp" id="wX"></div><p id="wN"></p><p id="wP"></p><ol id="wL"></ol>
 <button class="go" id="wCopy">Copia il risultato</button><div class="row"><button id="wRe">Rigioca con meno morti</button><button id="wRnd">Un altro livello</button><button id="wTop">Classifica</button></div><button id="wApp" hidden>Domani livello nuovo: aggiungi il gioco alla Home</button></div></div>
 
-<div class="panel" id="pImp" hidden><div><header><button class="back" id="xNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="xH"></h2></header><canvas id="xS" aria-hidden="true"></canvas><p id="xP"></p><b id="xR"></b><button class="go" id="xGo">Affrontalo</button><div id="xT"><span>Allenati su una prova che hai già raggiunto</span><div class="tabs" id="xL"></div></div><button id="xC">Copia il risultato</button></div></div>
+<div class="panel" id="pImp" hidden><div><header><button class="back" id="xNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="xH"></h2></header><canvas id="xS" aria-hidden="true"></canvas><p id="xP"></p><b id="xR"></b><button class="go" id="xGo">Affrontalo</button><div id="xT"><span>Allenati su una prova che hai già raggiunto</span><div class="tabs" id="xL"></div></div><div class="row"><button id="xC">Copia il risultato</button><button id="xB">Classifica</button></div></div></div>
 
 <div class="panel" id="pSet" hidden><div><header><button class="back" id="oBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Impostazioni</h2></header><div class="opt"><span>Il tuo nome<b id="oN"></b></span><button id="oCh">Cambia nome</button></div><div><span>Audio</span><div class="tabs" id="oA"><button data-a="0">Tutto</button><button data-a="1">Solo effetti</button><button data-a="2">Muto</button></div></div></div></div>
 
@@ -129,7 +129,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <label>Nome<input id="chi" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label><p class="err" id="cErr" hidden></p>
 <button id="cFun">Proponimi un nome buffo</button><button class="go" id="cGo">Entra</button><button id="cNo">Salta, inventalo tu</button></div></div>
 
-<div class="panel" id="pTop" hidden><div><header><button class="back" id="tNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Classifica</h2></header><div class="tabs" id="tT"><button data-b="d">Oggi</button><button data-b="w">Settimana</button><button data-b="all">Di sempre</button></div>
+<div class="panel" id="pTop" hidden><div><header><button class="back" id="tNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Classifica</h2></header><div class="tabs" id="tT"><button data-b="d">Oggi</button><button data-b="w">Settimana</button><button data-b="all">Sempre</button><button data-b="imp">Impossibile</button></div>
 <p id="tD"></p><b id="tMe"></b><p id="tS" aria-live="polite"></p><ol id="tL"></ol><button id="tN">Scegli il tuo nome</button><div class="row"><button class="go" id="tGo">Gioca in solitario</button></div></div></div>
 
 <div class="panel" id="pRoad" hidden><div><header><button class="back" id="vNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Pass</h2></header><div class="xp"><b id="aL"></b><div class="track"><div id="aF"></div></div></div>
@@ -550,6 +550,7 @@ const ONLINE = (() => {
   const week = () => 'w' + Math.floor((Date.now() - 345600000) / 604800000);
   const idOf = n => 'n_' + n.toLowerCase();
   const asc = b => b[0] === 'd'; // livello di oggi: vince chi ha meno morti
+  const imp = () => { const o = ls.get('imp'); return !o ? 0 : o.w ? 100000 - Math.min(9999, o.w) : Math.min(999, Math.max(o.bm || 0, o.b * 10)); }; // L'Impossibile in un numero solo: piu' alto e' meglio
   let tok = null, exp = 0;
   async function call(u, body, auth) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
@@ -577,12 +578,12 @@ const ONLINE = (() => {
   let busy = null;
   async function push() {
     const name = ls.get('claimed'), dy = ls.get('day'); if (!CFG.project || !name) return;
-    const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : [])];
+    const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : []), ['imp', imp()]];
     const old = ls.get('sentn'), redo = old && old !== name; let fine = true; // nome cambiato: si riscrivono le righe gia' mandate
     for (const [b, m] of jobs) if (redo && m || (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0))) {
       try { await commit({ update: { name: `${root}/boards/${b}/scores/${uid() || (await token(), uid())}`, fields: { name: { stringValue: name }, m: { integerValue: String(m) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }); }
-      catch (e) { if (e.status !== 403) throw e; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
-      sent[b] = m; ls.set('sent', { all: sent.all, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
+      catch (e) { if (e.status !== 403) throw e; if (b === 'imp') continue; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
+      sent[b] = m; ls.set('sent', { all: sent.all, imp: sent.imp, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
     }
     if (!redo || fine) ls.set('sentn', name);
   }
@@ -595,7 +596,7 @@ const ONLINE = (() => {
     const r = await call(`${url}/boards/${b}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'm' }, op: asc(b) ? 'LESS_THAN' : 'GREATER_THAN', value: { integerValue: String(m) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
     return +r[0].result.aggregateFields.n.integerValue + 1;
   }
-  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, sync, top, rank };
+  return { get on() { return !!CFG.project; }, get rt() { return CFG.rt || ''; }, ns: CFG.ns ? 'ns=' + CFG.ns + '&' : '', stun: CFG.stun, token, stale() { tok = null; }, week, uid, claim, imp, sync, top, rank };
 })();
 </script><script>
 // Legati: da due a quattro giocatori in cordata. Motore puro a passi fissi di 1/60 s, y verso il basso.
@@ -1293,17 +1294,18 @@ $('cFun').onclick = () => { let n; do n = funny(); while (n === $('chi').value);
 $('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
-  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', unit = m => day ? pl(m) : m + ' m', mine = day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
+  mode = 'menu'; if ($('pTop').hidden) show('pTop'); const my = ++ask, name = store.get('chi'), wk = store.get('week2'), dy = store.get('day'), td = 'd' + today(), day = board === 'd', hard = board === 'imp', unit = m => hard ? (m > 999 ? 'Battuto in ' + (100000 - m) : (m / 10).toFixed(1).replace('.', ',') + '%') : day ? pl(m) : m + ' m', mine = hard ? ONLINE.imp() : day ? dy && dy.d === td ? dy.m : 0 : board === 'w' ? wk && wk.w === ONLINE.week() ? wk.m : 0 : store.get('solo2') || 0;
+  const mio = m => hard && m > 999 ? prove(100000 - m) : unit(m);
   for (const b of $('tT').children) b.setAttribute('aria-pressed', b.dataset.b === board);
-  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + unit(mine) : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
+  $('tL').replaceChildren(); $('tN').hidden = !!name; $('tD').textContent = hard ? 'L’Impossibile: prima chi lo batte in meno tentativi, poi chi arriva più lontano.' : day ? 'Livello di oggi: vince chi arriva in fondo con meno morti.' : 'Solitario: vince chi va più lontano.'; $('tGo').textContent = hard ? 'Affronta L’Impossibile' : day ? 'Gioca il livello di oggi' : 'Gioca in solitario'; $('tMe').textContent = mine ? 'Il tuo risultato: ' + unit(mine) : hard ? 'Non l’hai ancora affrontato.' : day ? 'Oggi non hai ancora finito il livello.' : board === 'w' ? 'Questa settimana non hai ancora giocato in solitario.' : 'Non hai ancora giocato in solitario.';
   if (!ONLINE.on) { $('tS').textContent = 'La classifica online non è ancora attiva. Il tuo risultato è salvato su questo dispositivo.'; return; }
   $('tS').textContent = 'Carico la classifica...';
   try {
     if (name) { if (await enroll()) await ONLINE.sync(); else if (my === ask && taken) return askName(ranking, '«' + name + '» è già preso. Scegline un altro per entrare in classifica.'); }
-    const b = day ? td : board === 'w' ? ONLINE.week() : 'all', l = await ONLINE.top(b), r = name && mine && !l.some(x => x.id === ONLINE.uid()) ? await ONLINE.rank(b, mine) : 0; if (my !== ask) return;
-    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.className = 'me'; $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + unit(x.m); } e.append(a, n, m); return e; }));
-    if (r) $('tMe').textContent = 'Sei in posizione ' + r + ' con ' + unit(mine); $('tS').textContent = l.length ? '' : 'Ancora nessuno. Il primo posto è libero.';
-  } catch { if (my === ask) $('tS').textContent = 'Classifica non raggiungibile. Il tuo risultato resta salvato e parte appena torna la rete.'; }
+    const b = hard ? 'imp' : day ? td : board === 'w' ? ONLINE.week() : 'all', l = await ONLINE.top(b), r = name && mine && !l.some(x => x.id === ONLINE.uid()) ? await ONLINE.rank(b, mine) : 0; if (my !== ask) return;
+    let pos = 0; $('tL').replaceChildren(...l.map((x, i) => { if (!i || x.m !== l[i - 1].m) pos = i + 1; const e = document.createElement('li'), a = document.createElement('span'), n = document.createElement('b'), m = document.createElement('span'); a.textContent = pos; n.textContent = x.name; m.textContent = unit(x.m); if (x.id === ONLINE.uid()) { e.className = 'me'; $('tMe').textContent = 'Sei in posizione ' + pos + ' con ' + mio(x.m); } e.append(a, n, m); return e; }));
+    if (r) $('tMe').textContent = 'Sei in posizione ' + r + ' con ' + mio(mine); $('tS').textContent = l.length ? '' : 'Ancora nessuno. Il primo posto è libero.';
+  } catch (e) { if (my === ask) $('tS').textContent = hard && e.status === 403 ? 'Questa classifica si accende tra poco. Il tuo risultato è già salvato e parte da solo.' : 'Classifica non raggiungibile. Il tuo risultato resta salvato e parte appena torna la rete.'; }
 }
 $('bTop').onclick = () => { audio(); ranking(); };
 $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; ranking(); } };
@@ -1311,7 +1313,7 @@ $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; r
 function settings() { audio(); mode = 'menu'; $('oN').textContent = store.get('chi') || 'Nessun nome'; for (const b of $('oA').children) b.setAttribute('aria-pressed', +b.dataset.a === snd); show('pSet'); }
 $('bSet').onclick = settings; $('oBk').onclick = home; $('oCh').onclick = () => askName(settings);
 $('oA').onclick = e => { const a = e.target.dataset.a; if (a) { setSnd(+a); settings(); } };
-$('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'd' ? solo(today()) : alone();
+$('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'imp' ? impossible() : board === 'd' ? solo(today()) : alone();
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
 // ---------- Armadio ----------
@@ -1675,17 +1677,18 @@ function impTick() {
   const t = cur('t'); if (t && s.t % 3 === 0) trail(t, s.x - 10, s.y + s.d * 5, parts);
   if (s.dead) impDie(); else if (s.won) { im.win = 1; im.flash = 1; if (mus) mus.finale(8); }
 }
+const impSend = () => { if (ONLINE.on && store.get('chi')) enroll().then(ok => ok && ONLINE.sync()).catch(() => {}); };
 function impDie() {
   const s = im.s, k = impPct(s), o = im.o; im.end = 1; im.hold = false; shake = calm ? 0 : 13; burst(s.x, s.y, '#ffe03d', 26, 8); burst(s.x, s.y, '#fff6ee', 14, 6); tone(300, .3, 'sawtooth', .1, 45); tone(80, .25, 'square', .1, 30, .04); if (mus) mus.sink(); if (navigator.vibrate) try { navigator.vibrate(50); } catch {}
   im.why = pick(BEFFE.filter(b => b !== o.t)); o.t = im.why; im.soul = { x: s.x, y: s.y };
-  if (!im.train) { im.top = k > o.b; o.b = Math.max(o.b, k); me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
-  store.set('imp', o);
+  if (!im.train) { const bm = Math.min(999, Math.floor(s.x / IMP.L.len * 1000)), far = bm > Math.max(o.bm || 0, o.b * 10); im.top = k > o.b; o.b = Math.max(o.b, k); if (far) o.bm = bm; im.far = far; me.dead++; died('imp'); quest('cento', me.dead >= 100); playedToday(); gained = 0; earn(Math.floor(k / 20)); saveMe(); flushNews(); if (im.top && k > 9) [0, 4, 7, 12].forEach((x, i) => tone(392 * 2 ** (x / 12), .2, 'triangle', .11, undefined, .25 + i * .08)); }
+  store.set('imp', o); if (im.far) impSend();
 }
 function impWin() {
-  const o = im.o, t = im.train; if (!t) { const first = !o.w; o.b = 100; if (first) o.w = o.n; store.set('imp', o); gained = 0; quest('imp'); playedToday(); earn(first ? 300 : 50); saveMe(); flushNews(); }
+  const o = im.o, t = im.train; if (!t) { const first = !o.w; o.b = 100; if (first) o.w = o.n; store.set('imp', o); gained = 0; quest('imp'); playedToday(); earn(first ? 300 : 50); saveMe(); flushNews(); if (first) impSend(); }
   im.win = 271; im.over = true; impossible(t ? 2 : 1);
 }
-$('bImp').onclick = () => impossible(); $('xNo').onclick = home; $('xGo').onclick = () => impGo();
+$('bImp').onclick = () => impossible(); $('xNo').onclick = home; $('xGo').onclick = () => impGo(); $('xB').onclick = () => { im = null; board = 'imp'; ranking(); };
 $('xC').onclick = () => { const o = impOld(); copy($('xC'), 'L’IMPOSSIBILE, Morto per te\n' + (o.w ? '🏆 Ho fatto cadere La Morte al tentativo ' + o.w : '💀 Arrivo al ' + o.b + '% dopo ' + prove(o.n)) + '\nLa gravità si ribalta e in fondo c’è lei. Tu dove arrivi?'); };
 function impBadge() { const o = impOld(); $('hI').textContent = o.w ? 'Battuto!' : o.n ? 'Sei al ' + o.b + '%' : 'Nuovo'; }
 

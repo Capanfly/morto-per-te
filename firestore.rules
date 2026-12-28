@@ -15,13 +15,15 @@ service cloud.firestore {
         && request.resource.data.name.matches('^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ _.-]{1,13}$')
         && id == 'n_' + request.resource.data.name.lower();
     }
+    // 'imp' e' L'Impossibile: fino a 999 sono i millesimi di strada fatta; chi lo batte ha 100000 meno i tentativi.
     // Un risultato a testa per classifica: solo con il proprio nome, solo se migliora.
     match /boards/{b}/scores/{uid} {
-      allow read: if b == 'all' || b.matches('^[wd][0-9]+$');
+      allow read: if b == 'all' || b == 'imp' || b.matches('^[wd][0-9]+$');
       allow create, update: if request.auth != null && uid == request.auth.uid
-        && (b == 'all' || b == week() || daily(b))
+        && (b == 'all' || b == 'imp' || b == week() || daily(b))
         && request.resource.data.keys().hasOnly(['name', 'm', 'at'])
-        && request.resource.data.m is int && request.resource.data.m > 0 && request.resource.data.m <= (daily(b) ? 999 : 5000)
+        && request.resource.data.m is int && request.resource.data.m > 0 && request.resource.data.m <= (b == 'imp' ? 99999 : daily(b) ? 999 : 5000)
+        && (b != 'imp' || request.resource.data.m <= 999 || request.resource.data.m >= 90000)
         && request.resource.data.at == request.time
         && get(/databases/$(db)/documents/names/$('n_' + request.resource.data.name.lower())).data.uid == request.auth.uid
         && (resource == null || (daily(b) ? request.resource.data.m < resource.data.m : request.resource.data.m > resource.data.m)
