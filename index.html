@@ -65,6 +65,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 #kV p{position:absolute;left:12px;right:12px;bottom:4px;text-align:center;min-height:52px;pointer-events:none}#kN{font:400 21px/1.15 "Bowlby One",Impact,sans-serif}#kR{font-style:normal;font-weight:800;font-size:13px;color:var(--ink);border-radius:8px;padding:2px 8px;white-space:nowrap}#kD{display:block;font-size:14px}
 #kX{background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 12px 4px;min-width:0;margin-bottom:-8px}#kX>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 4px}#kB{font-size:13px;padding:6px 12px;min-height:44px;font-weight:600;background:none;text-decoration:underline;text-underline-offset:3px}
 #kG{min-height:188px}#kG [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--acc)}#kG .tip{flex-basis:170px;align-content:center;background:var(--acc)}#kG.small button{flex-basis:84px;background:#eee3dc;color:var(--ink);border-color:transparent;font-size:12px;font-weight:600;align-self:start}#kG.small canvas{width:60px;height:60px;opacity:.5;filter:grayscale(.7)}#kG.small i{display:none}
+#bSet{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff}#bSet svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.opt{display:flex;justify-content:space-between;align-items:center;gap:10px}#oN{display:block;font-size:20px;overflow-wrap:anywhere}#pSet .tabs{margin-top:6px}#pSet h2{font-size:clamp(22px,7vw,30px)}
 #aV{background:radial-gradient(circle at 50% 35%,#8a559f,#4b2566);color:#fff;border-radius:18px;overflow:hidden;text-align:center;padding-bottom:10px}#aS{position:static;width:100%;height:126px}#aV p{padding:0 10px;font-size:15px;min-height:46px}#aC{font-style:normal;font-weight:800;font-size:13px;color:var(--ink);border-radius:8px;padding:2px 8px}
 #aM{max-height:none}#aM li{font-size:15px;background:linear-gradient(90deg,#ffe03d99 var(--p),transparent var(--p));padding:8px;border-radius:8px}#aM li b{font-weight:600}#aM span{white-space:nowrap;font-weight:800}#aM .ok{opacity:.75}#aI{display:grid;gap:8px}#aI[hidden]{display:none}
 .xp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;text-align:left}.xp .track{grid-column:1/-1}.track div{transition:width .9s cubic-bezier(.2,.8,.3,1)}#dX{max-width:280px;margin:10px auto 0}#dX .track{background:#ffffff40}#dX .track div{background:var(--acc)}#wN:empty{display:none}#wN{font-weight:800}
@@ -91,7 +92,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 </style></head><body>
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
-<div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
+<div id="home"><button id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
 <div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bPass"><canvas id="hS" aria-hidden="true"></canvas><span><b>Pass <i id="hL"></i></b><small id="hN"></small><span class="track"><span id="hF"></span></span></span></button><button id="bSolo">Solitario</button><button id="bDuo">Legati, da 2 a 4<span id="bSoon" hidden>Arriva presto</span></button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm"><canvas id="aB" aria-hidden="true"></canvas><span id="aN">Armadio</span></button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><div class="xp" id="dX"></div><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
@@ -114,9 +115,11 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div class="panel" id="pWin" hidden><div><header><button class="back" id="wHome" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="wT"></h2></header><div class="row" style="align-items:end;justify-content:start"><span id="big"></span><b id="wS"></b></div><b id="wR"></b><div class="xp" id="wX"></div><p id="wN"></p><p id="wP"></p><ol id="wL"></ol>
 <button class="go" id="wCopy">Copia il risultato</button><div class="row"><button id="wRe">Rigioca con meno morti</button><button id="wRnd">Un altro livello</button><button id="wTop">Classifica</button></div><button id="wApp" hidden>Domani livello nuovo: aggiungi il gioco alla Home</button></div></div>
 
+<div class="panel" id="pSet" hidden><div><header><button class="back" id="oBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Impostazioni</h2></header><div class="opt"><span>Il tuo nome<b id="oN"></b></span><button id="oCh">Cambia nome</button></div><div><span>Audio</span><div class="tabs" id="oA"><button data-a="0">Tutto</button><button data-a="1">Solo effetti</button><button data-a="2">Muto</button></div></div></div></div>
+
 <div class="panel" id="pName" hidden><div><h2>Come ti chiami?</h2><p>Il nome comparirà in classifica accanto ai tuoi risultati. Lo vedono tutti, quindi va benissimo un soprannome.</p>
 <label>Nome<input id="chi" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label><p class="err" id="cErr" hidden></p>
-<button class="go" id="cGo">Entra</button><button id="cNo">Salta, inventalo tu</button></div></div>
+<button id="cFun">Proponimi un nome buffo</button><button class="go" id="cGo">Entra</button><button id="cNo">Salta, inventalo tu</button></div></div>
 
 <div class="panel" id="pTop" hidden><div><header><button class="back" id="tNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Classifica</h2></header><div class="tabs" id="tT"><button data-b="d">Oggi</button><button data-b="w">Settimana</button><button data-b="all">Di sempre</button></div>
 <p id="tD"></p><b id="tMe"></b><p id="tS" aria-live="polite"></p><ol id="tL"></ol><button id="tN">Scegli il tuo nome</button><div class="row"><button class="go" id="tGo">Gioca in solitario</button></div></div></div>
@@ -565,11 +568,13 @@ const ONLINE = (() => {
   async function push() {
     const name = ls.get('claimed'), dy = ls.get('day'); if (!CFG.project || !name) return;
     const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : [])];
-    for (const [b, m] of jobs) if (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0)) {
+    const old = ls.get('sentn'), redo = old && old !== name; let fine = true; // nome cambiato: si riscrivono le righe gia' mandate
+    for (const [b, m] of jobs) if (redo && m || (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0))) {
       try { await commit({ update: { name: `${root}/boards/${b}/scores/${uid() || (await token(), uid())}`, fields: { name: { stringValue: name }, m: { integerValue: String(m) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }); }
-      catch (e) { if (e.status !== 403) throw e; } // 403: sul server c'e' gia' un risultato uguale o migliore
+      catch (e) { if (e.status !== 403) throw e; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
       sent[b] = m; ls.set('sent', { all: sent.all, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
     }
+    if (!redo || fine) ls.set('sentn', name);
   }
   const sync = () => busy = (busy || Promise.resolve()).catch(() => {}).then(push);
   async function top(b, n = 50) {
@@ -1125,14 +1130,17 @@ function lost(why) { // fine di una corsa in solitario
 }
 // Il nome si prenota online la prima volta che c'e' rete; se e' occupato se ne sceglie un altro dalla classifica.
 let taken = false;
-const ALIAS = ['Fantasma', 'Teschio', 'Zombie', 'Vampiro', 'Mummia', 'Scheletro', 'Becchino', 'Spettro', 'Zucca', 'Corvo', 'Ragno', 'Gufo', 'Lapide', 'Ossobuco', 'Cripta'];
-function invent() { store.set('chi', pick(ALIAS) + ' ' + (100 + Math.floor(Math.random() * 9900))); store.set('inv', 1); } // chi salta il nome ne riceve uno
+// Nomi buffi: un titolo e una sciocchezza, in tutto al massimo 14 caratteri.
+const TITLE = ['Nonno', 'Nonna', 'Zio', 'Zia', 'Don', 'Mago', 'Conte', 'Mister', 'Capitan', 'Dottor', 'Re', 'Lord', 'Super', 'Baby', 'Cugino', 'Agente'];
+const SILLY = ['Pancetta', 'Polpetta', 'Ciabatta', 'Mutanda', 'Mutandone', 'Sgabello', 'Cotoletta', 'Gnocco', 'Rutto', 'Pisolino', 'Lasagna', 'Zucchina', 'Calzino', 'Caciotta', 'Frittella', 'Ravanello', 'Bidet', 'Tombino', 'Puzzone', 'Puzzetta', 'Broccolo', 'Cerotto', 'Salamella', 'Bernoccolo', 'Supplì', 'Fagiolo', 'Cetriolo', 'Scamorza', 'Peperone', 'Ascella', 'Ditone', 'Alluce', 'Forfora', 'Caccola', 'Starnuto', 'Singhiozzo', 'Patata', 'Cipolla', 'Provola', 'Stendino', 'Ciambella', 'Prosciutto', 'Tonno', 'Sugo', 'Pigiama', 'Canotta', 'Piccione', 'Cozza', 'Mortadella', 'Panino'];
+function funny(num) { for (;;) { const n = pick(TITLE) + ' ' + pick(SILLY) + (num ? ' ' + (2 + Math.floor(Math.random() * 98)) : ''); if (n.length < 15) return n; } }
+function invent(num) { store.set('chi', funny(num)); store.set('inv', 1); } // chi salta il nome ne riceve uno
 let enrolling = null;
 const enroll = () => enrolling = enrolling || (async () => {
   for (let i = 0; i < 6; i++) {
     const n = store.get('chi'); if (!n) return false; if (store.get('claimed') === n) return true;
     if (await ONLINE.claim(n)) { taken = false; return true; }
-    if (!store.get('inv')) { taken = true; return false; } invent(); // un nome inventato gia' preso si cambia da solo
+    if (!store.get('inv')) { taken = true; return false; } invent(i > 0); // un nome inventato gia' preso si cambia da solo
   }
   return false;
 })().finally(() => enrolling = null);
@@ -1226,6 +1234,7 @@ $('cGo').onclick = async () => {
   if (ONLINE.on) { $('cGo').disabled = true; let ok = true; try { ok = await ONLINE.claim(n); } catch {} $('cGo').disabled = false; if (!ok) return err('cErr', '«' + n + '» è già preso. Prova con un altro nome.'); } // senza rete si prenota piu' tardi
   taken = false; store.set('inv', null); store.set('chi', n); after(); checkIn();
 };
+$('cFun').onclick = () => { let n; do n = funny(); while (n === $('chi').value); $('chi').value = n; err('cErr', ''); };
 $('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
@@ -1243,6 +1252,10 @@ async function ranking() {
 }
 $('bTop').onclick = () => { audio(); ranking(); };
 $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; ranking(); } };
+// Impostazioni
+function settings() { audio(); mode = 'menu'; $('oN').textContent = store.get('chi') || 'Nessun nome'; for (const b of $('oA').children) b.setAttribute('aria-pressed', +b.dataset.a === snd); show('pSet'); }
+$('bSet').onclick = settings; $('oBk').onclick = home; $('oCh').onclick = () => askName(settings);
+$('oA').onclick = e => { const a = e.target.dataset.a; if (a) { setSnd(+a); settings(); } };
 $('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'd' ? solo(today()) : alone();
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
@@ -1354,15 +1367,16 @@ $('mGo').onclick = () => { if (co) return coResume(); if (mus) mus.volume(snd ? 
 $('mBk').onclick = () => $('mGo').click();
 $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id); life(group ? n : freshName()); };
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
-$('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
+const setSnd = v => { snd = v; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
+$('snd').onclick = () => setSnd((snd + 1) % 3);
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pSet: 'oBk', pRoom: 'rNo' };
 function goBack() {
   if (gift) return unwrap();
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon', 'pSet']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {

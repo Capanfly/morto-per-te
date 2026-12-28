@@ -24,7 +24,8 @@ service cloud.firestore {
         && request.resource.data.m is int && request.resource.data.m > 0 && request.resource.data.m <= (daily(b) ? 999 : 5000)
         && request.resource.data.at == request.time
         && get(/databases/$(db)/documents/names/$('n_' + request.resource.data.name.lower())).data.uid == request.auth.uid
-        && (resource == null || (daily(b) ? request.resource.data.m < resource.data.m : request.resource.data.m > resource.data.m)); // oggi vince chi ha meno morti
+        && (resource == null || (daily(b) ? request.resource.data.m < resource.data.m : request.resource.data.m > resource.data.m)
+          || (request.resource.data.m == resource.data.m && request.resource.data.name != resource.data.name)); // oggi vince chi ha meno morti
     }
   }
 }

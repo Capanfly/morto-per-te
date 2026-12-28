@@ -165,14 +165,17 @@ function lost(why) { // fine di una corsa in solitario
 }
 // Il nome si prenota online la prima volta che c'e' rete; se e' occupato se ne sceglie un altro dalla classifica.
 let taken = false;
-const ALIAS = ['Fantasma', 'Teschio', 'Zombie', 'Vampiro', 'Mummia', 'Scheletro', 'Becchino', 'Spettro', 'Zucca', 'Corvo', 'Ragno', 'Gufo', 'Lapide', 'Ossobuco', 'Cripta'];
-function invent() { store.set('chi', pick(ALIAS) + ' ' + (100 + Math.floor(Math.random() * 9900))); store.set('inv', 1); } // chi salta il nome ne riceve uno
+// Nomi buffi: un titolo e una sciocchezza, in tutto al massimo 14 caratteri.
+const TITLE = ['Nonno', 'Nonna', 'Zio', 'Zia', 'Don', 'Mago', 'Conte', 'Mister', 'Capitan', 'Dottor', 'Re', 'Lord', 'Super', 'Baby', 'Cugino', 'Agente'];
+const SILLY = ['Pancetta', 'Polpetta', 'Ciabatta', 'Mutanda', 'Mutandone', 'Sgabello', 'Cotoletta', 'Gnocco', 'Rutto', 'Pisolino', 'Lasagna', 'Zucchina', 'Calzino', 'Caciotta', 'Frittella', 'Ravanello', 'Bidet', 'Tombino', 'Puzzone', 'Puzzetta', 'Broccolo', 'Cerotto', 'Salamella', 'Bernoccolo', 'Supplì', 'Fagiolo', 'Cetriolo', 'Scamorza', 'Peperone', 'Ascella', 'Ditone', 'Alluce', 'Forfora', 'Caccola', 'Starnuto', 'Singhiozzo', 'Patata', 'Cipolla', 'Provola', 'Stendino', 'Ciambella', 'Prosciutto', 'Tonno', 'Sugo', 'Pigiama', 'Canotta', 'Piccione', 'Cozza', 'Mortadella', 'Panino'];
+function funny(num) { for (;;) { const n = pick(TITLE) + ' ' + pick(SILLY) + (num ? ' ' + (2 + Math.floor(Math.random() * 98)) : ''); if (n.length < 15) return n; } }
+function invent(num) { store.set('chi', funny(num)); store.set('inv', 1); } // chi salta il nome ne riceve uno
 let enrolling = null;
 const enroll = () => enrolling = enrolling || (async () => {
   for (let i = 0; i < 6; i++) {
     const n = store.get('chi'); if (!n) return false; if (store.get('claimed') === n) return true;
     if (await ONLINE.claim(n)) { taken = false; return true; }
-    if (!store.get('inv')) { taken = true; return false; } invent(); // un nome inventato gia' preso si cambia da solo
+    if (!store.get('inv')) { taken = true; return false; } invent(i > 0); // un nome inventato gia' preso si cambia da solo
   }
   return false;
 })().finally(() => enrolling = null);
@@ -266,6 +269,7 @@ $('cGo').onclick = async () => {
   if (ONLINE.on) { $('cGo').disabled = true; let ok = true; try { ok = await ONLINE.claim(n); } catch {} $('cGo').disabled = false; if (!ok) return err('cErr', '«' + n + '» è già preso. Prova con un altro nome.'); } // senza rete si prenota piu' tardi
   taken = false; store.set('inv', null); store.set('chi', n); after(); checkIn();
 };
+$('cFun').onclick = () => { let n; do n = funny(); while (n === $('chi').value); $('chi').value = n; err('cErr', ''); };
 $('cNo').onclick = () => { if (!store.get('chi')) invent(); after(); checkIn(); };
 let board = 'd', ask = 0;
 async function ranking() {
@@ -283,6 +287,10 @@ async function ranking() {
 }
 $('bTop').onclick = () => { audio(); ranking(); };
 $('tT').onclick = e => { if (e.target.dataset.b) { board = e.target.dataset.b; ranking(); } };
+// Impostazioni
+function settings() { audio(); mode = 'menu'; $('oN').textContent = store.get('chi') || 'Nessun nome'; for (const b of $('oA').children) b.setAttribute('aria-pressed', +b.dataset.a === snd); show('pSet'); }
+$('bSet').onclick = settings; $('oBk').onclick = home; $('oCh').onclick = () => askName(settings);
+$('oA').onclick = e => { const a = e.target.dataset.a; if (a) { setSnd(+a); settings(); } };
 $('tNo').onclick = home; $('tN').onclick = () => askName(ranking); $('tGo').onclick = () => board === 'd' ? solo(today()) : alone();
 $('wTop').onclick = () => { board = 'd'; ranking(); };
 
@@ -394,15 +402,16 @@ $('mGo').onclick = () => { if (co) return coResume(); if (mus) mus.volume(snd ? 
 $('mBk').onclick = () => $('mGo').click();
 $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id); life(group ? n : freshName()); };
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
-$('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
+const setSnd = v => { snd = v; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
+$('snd').onclick = () => setSnd((snd + 1) % 3);
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pRoom: 'rNo' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pRoad: 'vNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo', pDuo: 'dNo', pSoon: 'oNo', pSet: 'oBk', pRoom: 'rNo' };
 function goBack() {
   if (gift) return unwrap();
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'duo') return coPause(); if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pRoad', 'pTop', 'pApp', 'pSoon', 'pSet']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {

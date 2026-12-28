@@ -36,11 +36,13 @@ const ONLINE = (() => {
   async function push() {
     const name = ls.get('claimed'), dy = ls.get('day'); if (!CFG.project || !name) return;
     const wk = ls.get('week2'), sent = ls.get('sent') || {}, jobs = [['all', ls.get('solo2')], ...(wk && wk.w === week() ? [[wk.w, wk.m]] : []), ...(dy ? [[dy.d, dy.m]] : [])];
-    for (const [b, m] of jobs) if (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0)) {
+    const old = ls.get('sentn'), redo = old && old !== name; let fine = true; // nome cambiato: si riscrivono le righe gia' mandate
+    for (const [b, m] of jobs) if (redo && m || (asc(b) ? !sent[b] || m < sent[b] : m > (sent[b] || 0))) {
       try { await commit({ update: { name: `${root}/boards/${b}/scores/${uid() || (await token(), uid())}`, fields: { name: { stringValue: name }, m: { integerValue: String(m) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }); }
-      catch (e) { if (e.status !== 403) throw e; } // 403: sul server c'e' gia' un risultato uguale o migliore
+      catch (e) { if (e.status !== 403) throw e; if (!asc(b)) fine = false; } // 403: sul server c'e' gia' un risultato uguale o migliore
       sent[b] = m; ls.set('sent', { all: sent.all, [week()]: sent[week()], ...(dy && { [dy.d]: sent[dy.d] }) });
     }
+    if (!redo || fine) ls.set('sentn', name);
   }
   const sync = () => busy = (busy || Promise.resolve()).catch(() => {}).then(push);
   async function top(b, n = 50) {
