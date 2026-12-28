@@ -1,7 +1,7 @@
 // Classifica online (Firebase, senza librerie). Senza CFG il gioco funziona solo in locale.
 // La chiave web di Firebase non e' un segreto: a proteggere i dati sono le regole in firestore.rules. Fuori dal sito (prove, copie) resta tutto locale.
 const ONLINE = (() => {
-  const CFG = window.MPT_CFG || (location.hostname === 'capanfly.github.io' ? { project: 'morto-per-te', key: 'AIzaSyD3Ur--IhEf5TfWGe3iHXPq4gvnOe3-tG0' } : { project: '', key: '' });
+  const CFG = window.MPT_CFG || (location.hostname === 'capanfly.github.io' ? { project: 'morto-per-te', key: 'AIzaSyD3Ur--IhEf5TfWGe3iHXPq4gvnOe3-tG0', rt: 'https://morto-per-te-default-rtdb.europe-west1.firebasedatabase.app' } : { project: '', key: '' });
   const AUTH = CFG.auth || 'https://identitytoolkit.googleapis.com', TOKEN = CFG.token || 'https://securetoken.googleapis.com', DB = CFG.db || 'https://firestore.googleapis.com';
   const root = `projects/${CFG.project}/databases/(default)/documents`, url = `${DB}/v1/${root}`;
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem('mpt.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('mpt.' + k, JSON.stringify(v)); } catch {} } };
