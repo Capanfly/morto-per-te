@@ -275,12 +275,12 @@ $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id);
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo' };
 function goBack() {
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pArm', 'pTop']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pArm', 'pTop', 'pApp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {
@@ -454,6 +454,26 @@ function frame(t) {
   if (mode !== 'menu') { acc += dt * .06 * rate(); while (acc >= 1) { acc--; tick(); } }
   draw(mode === 'play' || mode === 'home' ? acc : 1); requestAnimationFrame(frame);
 }
+// ---------- Icona sul telefono ----------
+let from = 'home';
+const appBtns = () => { $('bApp').hidden = $('wApp').hidden = !APP.can; };
+async function appPanel(o) {
+  if (APP.prompt) { await APP.install(); return appBtns(); }
+  from = o; if (o === 'home') mode = 'menu';
+  const steps = APP.embedded ? ['Copia il link qui sotto.', 'Apri ' + (APP.ios ? 'Safari' : 'Chrome') + ' e incollalo in alto.', 'Tocca di nuovo «Aggiungi alla schermata Home».']
+    : APP.ios ? ['Tocca Condividi, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.', 'Scorri e scegli «Aggiungi alla schermata Home».', 'Tocca «Aggiungi».']
+    : ['Tocca i tre puntini in alto a destra.', 'Scegli «Aggiungi a schermata Home» o «Installa app».', 'Conferma.'];
+  $('iP').textContent = APP.embedded ? 'Da questa app non si può. Passa dal browser:' : 'Avrai l’icona tra le tue app e il gioco a tutto schermo, anche senza rete.';
+  $('iL').replaceChildren(...steps.map(t => { const l = document.createElement('li'); l.textContent = t; return l; }));
+  $('iN').textContent = APP.embedded ? '' : APP.ios ? 'Fallo da questa schermata: così nome, record e skin passano nella nuova icona. Non trovi la voce? Copia il link e aprilo in Safari.' : 'Nome, record e skin restano quelli.';
+  $('iGo').hidden = true; show('pApp');
+  if (!APP.embedded) { APP.carry(); if (ONLINE.on && store.get('chi') && !store.get('claimed')) enroll().then(() => { if (!$('pApp').hidden) APP.carry(); }).catch(() => {}); }
+}
+$('bApp').onclick = () => appPanel('home'); $('wApp').onclick = () => appPanel('pWin');
+$('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(from); };
+$('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
+APP.onchange(appBtns); appBtns();
+
 addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
 window.__t = { get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
 }

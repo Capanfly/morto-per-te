@@ -3,6 +3,8 @@
 <title>Morto per te</title>
 <meta name="claude:search" content="Gioco platform a un solo tasto, in italiano. Il personaggio corre da solo e chi muore resta nel livello come piattaforma per chi viene dopo; vince chi arriva in fondo con meno morti. Livello nuovo ogni giorno, sei mondi con regole diverse (cimitero, fabbrica, luna, inferno, grotta, circo), livelli casuali, una modalità solitario infinita con una sola vita e punteggio in metri e classifiche per nome, skin e cappelli sbloccabili con un pass gratuito e modalità gruppo a turni con codice da incollare in chat. Musica elettronica generata dal vivo che cambia in ogni mondo. Grafica cartoon piatta e colorata. Simile a un runner tipo Geometry Dash con cadaveri.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morto per te">
+<link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" href="icona-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2d1033;--paper:#fff6ee;--acc:#ffe03d;--hot:#d92d3a}
@@ -59,11 +61,12 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 .err{color:#b3142a;font-weight:700}
 @media(max-width:560px){#hud{flex-wrap:wrap;gap:8px}#n{flex:1}#bar{order:9;flex:0 0 100%}}
 @media(max-height:480px){#home{gap:7px;padding-top:12px}#home h1{font-size:44px}#home p{font-size:15px}.panel>div{padding:16px;gap:9px}#big{font-size:54px}}
+#bApp{flex:1 1 100%;max-width:310px}#iL{margin:0;padding:0 0 0 1.4em;display:grid;gap:10px}#iL{list-style:decimal}#iL li{display:list-item;padding:0;border:0}
 </style></head><body>
 <canvas id="cv" aria-label="Area di gioco: tocca o premi spazio per saltare"></canvas>
 <div id="hud" hidden><button class="back" id="menu" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="n">0 morti</span><div id="bar"><div id="fill"></div><span id="marks"></span></div><button id="snd" aria-label="Cambia audio">Musica</button></div>
 <div id="home"><h1>Morto per te</h1><p>Chi muore resta lì. Chi viene dopo gli cammina sopra. Arriva in fondo con meno morti possibile.</p>
-<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button></div><small id="rec"></small></div>
+<div class="row"><button class="go" id="bDay">Livello di oggi</button><button id="bSolo">Solitario</button><button id="bGrp">In gruppo</button><button id="bRnd">Livello a caso</button><button id="bTop">Classifica</button><button id="bArm">Armadio</button><button id="bApp" hidden>Aggiungi alla schermata Home</button></div><small id="rec"></small></div>
 <div id="dead" hidden aria-live="polite"><h2 id="dT"></h2><p id="dP"></p><small id="dS"></small><p id="dR" hidden></p><br><button id="dC" hidden>Copia il risultato</button></div>
 
 <div class="panel" id="pMenu" hidden><div><header><button class="back" id="mBk" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>In pausa</h2></header><p id="mInfo"></p><div class="row"><button class="go" id="mGo">Continua</button><button id="mRe">Ricomincia da zero</button><button id="mHome">Esci</button></div></div></div>
@@ -83,7 +86,7 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div class="row"><button id="sGo">Tocca a me</button></div></div></div>
 
 <div class="panel" id="pWin" hidden><div><header><button class="back" id="wHome" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2 id="wT"></h2></header><div class="row" style="align-items:end;justify-content:start"><span id="big"></span><b id="wS"></b></div><b id="wR"></b><p id="wX"></p><p id="wP"></p><ol id="wL"></ol>
-<button class="go" id="wCopy">Copia il risultato</button><div class="row"><button id="wRe">Rigioca con meno morti</button><button id="wRnd">Un altro livello</button><button id="wTop">Classifica</button></div></div></div>
+<button class="go" id="wCopy">Copia il risultato</button><div class="row"><button id="wRe">Rigioca con meno morti</button><button id="wRnd">Un altro livello</button><button id="wTop">Classifica</button></div><button id="wApp" hidden>Domani livello nuovo: aggiungi il gioco alla Home</button></div></div>
 
 <div class="panel" id="pName" hidden><div><h2>Come ti chiami?</h2><p>Il nome comparirà in classifica accanto ai tuoi risultati. Lo vedono tutti, quindi va benissimo un soprannome.</p>
 <label>Nome<input id="chi" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label><p class="err" id="cErr" hidden></p>
@@ -96,8 +99,46 @@ li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #2d103322}li b{fl
 <div class="tabs" id="aT"><button data-t="p">Pass</button><button data-t="s">Skin</button><button data-t="h">Cappelli</button><button data-t="t">Scie</button></div>
 <div id="aG"></div><p class="note">Guadagni anime morendo lontano, calpestando chi è caduto e arrivando in fondo. È tutto gratis e non scade.</p></div></div>
 
+<div class="panel" id="pApp" hidden><div><header><button class="back" id="iNo" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><h2>Sulla Home</h2></header><p id="iP"></p><ol id="iL"></ol><p class="note" id="iN"></p><button class="go" id="iGo">Installa</button><button id="iCopy">Copia il link</button></div></div>
+
 <div class="panel" id="pTxt" hidden><div><h2>Copia da qui</h2><p>Il browser non mi lascia copiare da solo. Seleziona il testo e copialo.</p><textarea id="txt" readonly style="height:170px"></textarea><button class="go" id="tOk">Fatto</button></div></div>
 <script>
+// Icona sul telefono: installazione, trasloco dei dati su iPhone, gioco senza rete.
+const APP = (() => {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1, mobile = ios || /Android/.test(ua);
+  const inside = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const embedded = /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(ua); // browser dentro altre app: non possono installare
+  const site = location.protocol === 'https:' && location.hostname.endsWith('.github.io') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // Su iPhone l'app sulla Home ha una memoria separata da Safari: nome e progressi viaggiano nell'indirizzo che l'icona ricorda.
+  const TAG = '#casa=', SKIP = ['mpt.run2', 'mpt.grp2', 'mpt.dopo'];
+  function pack() {
+    const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('mpt.') && !k.startsWith('mpt.best2.') && !SKIP.includes(k)) o[k.slice(4)] = localStorage.getItem(k); }
+    let b = ''; for (const x of new TextEncoder().encode(JSON.stringify(o))) b += String.fromCharCode(x);
+    return TAG + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unpack(h) {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(TAG.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    for (const [k, v] of Object.entries(o)) if (/^[a-z0-9]{2,10}$/.test(k) && typeof v === 'string' && v.length < 6000) { JSON.parse(v); localStorage.setItem('mpt.' + k, v); }
+  }
+  const clean = () => history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash.startsWith(TAG)) try { if (inside && !localStorage.getItem('mpt.me') && !localStorage.getItem('mpt.chi')) unpack(location.hash); clean(); } catch {}
+  let ask = null, changed = () => {};
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; changed(); });
+  addEventListener('appinstalled', () => { ask = null; done = true; changed(); }); let done = false;
+  if (site) {
+    // Su iPhone niente manifest: con il manifest l'icona dimenticherebbe l'indirizzo con i dati.
+    if (!ios) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l); }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  return {
+    ios, embedded, inside,
+    get can() { return site && !inside && !done && (mobile || !!ask); },
+    get prompt() { return ask; }, async install() { const a = ask; ask = null; a.prompt(); const r = await a.userChoice.catch(() => ({})); return r.outcome === 'accepted'; },
+    carry() { if (ios) try { history.replaceState(null, '', location.pathname + location.search + pack()); } catch {} }, clean() { if (location.hash.startsWith(TAG)) clean(); },
+    onchange(f) { changed = f; }
+  };
+})();
+</script><script>
 // Motore puro: niente DOM. Tutto a passi fissi di 1/60 s, y verso il basso, pavimento a y=0.
 const ENG = (() => {
   const SPEED = 4, FAST = 5.5, PAD = -15.5, G = 0.6, JUMP = -10.8, H = 28, CW = 20, CH = 16, STEP = 26, BOUNCE = 70;
@@ -840,12 +881,12 @@ $('mRe').onclick = () => { if (lone) return alone(); const n = name; load(L.id);
 const sndLabel = () => $('snd').textContent = ['Musica', 'Effetti', 'Muto'][snd];
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); audio(); if (mus) mus.volume(snd ? 0 : 1); sndLabel(); };
 // Un solo gesto per tornare indietro: freccia, Esc, tocco fuori dal riquadro, gesto del telefono.
-const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk' };
+const BACK = { pMenu: 'mGo', pJoin: 'jNo', pPass: 'sNo', pWin: 'wHome', pArm: 'aNo', pTop: 'tNo', pName: 'cNo', pTxt: 'tOk', pApp: 'iNo' };
 function goBack() {
   const o = Object.keys(BACK).find(i => !$(i).hidden); if (o) return $(BACK[o]).click();
   if (mode === 'play') return pause(); if (mode === 'dead' || mode === 'parade') home(); // qui non c'e' nulla da perdere
 }
-for (const i of ['pMenu', 'pArm', 'pTop']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
+for (const i of ['pMenu', 'pArm', 'pTop', 'pApp']) $(i).addEventListener('click', e => { if (e.target === $(i)) goBack(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) sfx(b.classList.contains('back') ? 'back' : 'tap'); });
 // Gesto o tasto "indietro" del telefono: solo sul sito vero, dentro un'altra pagina non va toccato.
 if (window.top === window.self) try {
@@ -1019,6 +1060,26 @@ function frame(t) {
   if (mode !== 'menu') { acc += dt * .06 * rate(); while (acc >= 1) { acc--; tick(); } }
   draw(mode === 'play' || mode === 'home' ? acc : 1); requestAnimationFrame(frame);
 }
+// ---------- Icona sul telefono ----------
+let from = 'home';
+const appBtns = () => { $('bApp').hidden = $('wApp').hidden = !APP.can; };
+async function appPanel(o) {
+  if (APP.prompt) { await APP.install(); return appBtns(); }
+  from = o; if (o === 'home') mode = 'menu';
+  const steps = APP.embedded ? ['Copia il link qui sotto.', 'Apri ' + (APP.ios ? 'Safari' : 'Chrome') + ' e incollalo in alto.', 'Tocca di nuovo «Aggiungi alla schermata Home».']
+    : APP.ios ? ['Tocca Condividi, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.', 'Scorri e scegli «Aggiungi alla schermata Home».', 'Tocca «Aggiungi».']
+    : ['Tocca i tre puntini in alto a destra.', 'Scegli «Aggiungi a schermata Home» o «Installa app».', 'Conferma.'];
+  $('iP').textContent = APP.embedded ? 'Da questa app non si può. Passa dal browser:' : 'Avrai l’icona tra le tue app e il gioco a tutto schermo, anche senza rete.';
+  $('iL').replaceChildren(...steps.map(t => { const l = document.createElement('li'); l.textContent = t; return l; }));
+  $('iN').textContent = APP.embedded ? '' : APP.ios ? 'Fallo da questa schermata: così nome, record e skin passano nella nuova icona. Non trovi la voce? Copia il link e aprilo in Safari.' : 'Nome, record e skin restano quelli.';
+  $('iGo').hidden = true; show('pApp');
+  if (!APP.embedded) { APP.carry(); if (ONLINE.on && store.get('chi') && !store.get('claimed')) enroll().then(() => { if (!$('pApp').hidden) APP.carry(); }).catch(() => {}); }
+}
+$('bApp').onclick = () => appPanel('home'); $('wApp').onclick = () => appPanel('pWin');
+$('iNo').onclick = () => { APP.clean(); if (from === 'home') home(); else show(from); };
+$('iCopy').onclick = e => copy(e.currentTarget, location.origin + location.pathname);
+APP.onchange(appBtns); appBtns();
+
 addEventListener('resize', size); size(); sndLabel(); home(); if (!store.get('chi') && !store.get('dopo')) askName(home); requestAnimationFrame(frame);
 window.__t = { get s() { return { mode, p, L, C, who, name }; }, tick, bot: () => ENG.bot(p, bmem, L, C), set hold(v) { hold = v; }, encode, decode, shareText, rate, get mus() { return mus; }, get ac() { return ac; }, me, level, earn };
 }
